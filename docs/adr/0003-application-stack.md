@@ -5,7 +5,7 @@
 
 ## Context
 
-The shop sells a small line of made-to-order wooden pet urns, priced to cover costs. The project's main goal is hands-on full-stack and SRE experience with tools that are widely used in industry, running a real production site on AWS managed by Terraform.
+The shop sells a small line of wooden pet urns, priced to cover costs. The project's main goal is hands-on full-stack and SRE experience with tools that are widely used in industry, running a real production site on AWS managed by Terraform.
 
 Customers are often grieving. A lost order confirmation or a broken checkout causes real distress, which makes reliability a genuine requirement, not an exercise.
 
