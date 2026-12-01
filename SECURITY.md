@@ -10,7 +10,7 @@ You can expect an acknowledgement within 3 days. Please include steps to reprodu
 
 ## Scope
 
-In scope: this repository's code and configuration, and the madeinedmonds.com site and its API.
+In scope: this repository's code and configuration, and the ginkgo-leaf.com site and its API.
 
 Out of scope: Stripe's hosted checkout pages and other third-party services (report those to the provider), and denial-of-service or load testing against the live site.
 
