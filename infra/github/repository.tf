@@ -4,7 +4,7 @@
 
 resource "github_repository" "site" {
   name         = var.repository_name
-  description  = "Ginkgo leaf: handmade wooden pet urns. Storefront, AWS infrastructure (Terraform), and runbooks, built in public."
+  description  = "Ginkgo Leaf: handmade wooden pet urns. Storefront, AWS infrastructure (Terraform), and runbooks, built in public."
   homepage_url = "https://${var.site_domain}"
   visibility   = "public"
   topics       = ["terraform", "aws", "sre", "ecommerce", "react", "typescript", "github-actions"]
@@ -29,11 +29,6 @@ resource "github_repository" "site" {
   allow_update_branch    = true # "Update branch" button when main has moved on.
   delete_branch_on_merge = true # Merged branches are cleaned up automatically.
 
-  # --- Security ---------------------------------------------------------------
-  # Dependabot alerts: GitHub tells you when a dependency has a known
-  # vulnerability.
-  vulnerability_alerts = true
-
   # Secret scanning finds credentials committed to the repo; push protection
   # blocks the push before a secret ever reaches GitHub. Both are free for
   # public repositories. (Don't add an `advanced_security` block: the API
@@ -55,6 +50,11 @@ resource "github_repository" "site" {
   lifecycle {
     prevent_destroy = true
   }
+}
+
+resource "github_repository_vulnerability_alerts" "site" {
+  repository = github_repository.site.name
+  enabled    = true
 }
 
 # Dependabot security updates: when an alert fires, Dependabot opens a pull
