@@ -2,21 +2,9 @@
 # The repository itself
 # -----------------------------------------------------------------------------
 
-# You create the repository by hand with one `gh repo create` command (it has
-# to exist before you can push code to it). This block then tells Terraform to
-# adopt that existing repository instead of trying to create a new one.
-#
-# After the first successful apply the block does nothing; it stays here to
-# record where the resource came from. You'll use the same technique for the
-# madeinedmonds.com DNS zone that already exists in AWS.
-import {
-  to = github_repository.site
-  id = var.repository_name
-}
-
 resource "github_repository" "site" {
   name         = var.repository_name
-  description  = "Made in Edmonds: handmade wooden pet urns. Storefront, AWS infrastructure (Terraform), and runbooks, built in public."
+  description  = "Ginkgo leaf: handmade wooden pet urns. Storefront, AWS infrastructure (Terraform), and runbooks, built in public."
   homepage_url = "https://${var.site_domain}"
   visibility   = "public"
   topics       = ["terraform", "aws", "sre", "ecommerce", "react", "typescript", "github-actions"]

@@ -11,11 +11,11 @@ variable "github_owner" {
 variable "repository_name" {
   description = "Name of the repository that holds the site, infrastructure and docs. Must match the repository you created with `gh repo create`."
   type        = string
-  default     = "madeinedmonds"
+  default     = "ginkgo-leaf"
 }
 
 variable "site_domain" {
   description = "The shop's domain, shown as the repository's website link."
   type        = string
-  default     = "madeinedmonds.com"
+  default     = "ginkgo-leaf.com"
 }

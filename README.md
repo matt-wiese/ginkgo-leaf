@@ -2,7 +2,7 @@
 
 Handmade wooden pet urns from Edmonds, Washington, and the production stack behind the shop, built in public as a hands-on full-stack and SRE project.
 
-[![CI](https://github.com/matt-wiese/madeinedmonds/actions/workflows/ci.yml/badge.svg)](https://github.com/matt-wiese/madeinedmonds/actions/workflows/ci.yml)
+[![CI](https://github.com/matt-wiese/ginkgo-leaf/actions/workflows/ci.yml/badge.svg)](https://github.com/matt-wiese/ginkgo-leaf/actions/workflows/ci.yml)
 
 > **Status:** GitHub setup now compeleted (December 2026). Nothing is for sale yet.
 
