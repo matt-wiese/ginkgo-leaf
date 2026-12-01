@@ -1,4 +1,4 @@
-# Made in Edmonds
+# Ginkgo Leaf
 
 Handmade wooden pet urns from Edmonds, Washington, and the production stack behind the shop, built in public as a hands-on full-stack and SRE project.
 
@@ -52,6 +52,7 @@ Customer ──▶ CloudFront ──▶ S3: React + TypeScript storefront
 - [ADR 0001: Record architecture decisions](docs/adr/0001-record-architecture-decisions.md)
 - [ADR 0002: Public monorepo on GitHub Free](docs/adr/0002-public-monorepo-on-github-free.md)
 - [ADR 0003: Application stack](docs/adr/0003-application-stack.md)
+- [ADR 0004: Rename the project to Ginkgo Leaf ](docs/adr/0004-rename-to-ginkgo-leaf.md)
 
 ## Security
 

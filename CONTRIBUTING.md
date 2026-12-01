@@ -1,4 +1,4 @@
-# Contributing to Made in Edmonds
+# Contributing to Ginkgo Leaf
 
 Thanks for taking the time to look. This repository runs a real (small) shop that makes wooden urns for people who have lost a pet, and it's also a learning project built in public. Contributions are welcome, and this page explains how to make one that's easy to review and merge.
 
