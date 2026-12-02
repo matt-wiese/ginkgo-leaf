@@ -8,11 +8,11 @@
 # protections together:
 #
 #   code reached main via a reviewed, green PR      (rulesets.tf)
-#   -> the job only runs from main, and production waits for your approval
+#   -> the job only runs from main, and production waits for approval
 #   -> AWS only accepts credentials requests from that environment
 # -----------------------------------------------------------------------------
 
-# Looks up your numeric GitHub user ID, needed for the reviewer list below.
+# Looks up numeric GitHub user ID, needed for the reviewer list below.
 data "github_user" "me" {
   username = var.github_owner
 }
@@ -45,11 +45,10 @@ resource "github_repository_environment" "production" {
     users = [tonumber(data.github_user.me.id)]
   }
 
-  # You're the only reviewer, so you have to be allowed to approve deploys you
-  # started. Turn this on once someone else can review.
+  # Turn this on once someone else can review.
   prevent_self_review = false
 
-  # Even repository admins (you) can't skip the approval step.
+  # Even repository admins can't skip the approval step.
   can_admins_bypass = false
 
   deployment_branch_policy {

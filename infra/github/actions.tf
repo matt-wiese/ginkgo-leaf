@@ -2,12 +2,11 @@
 # GitHub Actions permissions
 #
 # A workflow step like `uses: someone/some-action@v1` runs someone else's code
-# with access to your repository, and later to your AWS deploy role. This
-# limits which actions can run to: GitHub's own, Marketplace "verified
-# creators", and the explicit list below.
+# with access to the repository. This limits which actions can run to:
+# GitHub's own, Marketplace "verified creators", and the explicit list below.
 #
-# The default GITHUB_TOKEN for new personal repositories is already read-only,
-# and every workflow here also declares its own minimal `permissions:` block.
+# The default GITHUB_TOKEN for new personal repositories is read-only, and
+# every workflow here also declares its own minimal `permissions:` block.
 # -----------------------------------------------------------------------------
 
 resource "github_actions_repository_permissions" "site" {

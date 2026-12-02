@@ -4,7 +4,7 @@
 
 ## Why
 
-<!-- The reason, or a link to the issue. Future-you reading this during an incident will thank you. -->
+<!-- The reason, or a link to the issue. -->
 
 ## How I checked it
 
