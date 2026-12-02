@@ -2,7 +2,7 @@
 # Branch ruleset: the rules that protect `main`
 #
 # `main` is what gets deployed, so nothing lands on it without a pull request
-# and a green CI run. These rules apply to you too: there are deliberately no
+# and a green CI run. These rules apply to all: there are deliberately no
 # bypass actors. If CI itself is broken and you must merge a fix, follow the
 # break-glass steps in docs/setup/01-github.md.
 # -----------------------------------------------------------------------------
@@ -33,10 +33,10 @@ resource "github_repository_ruleset" "main" {
 
     # Commit signing isn't required here on purpose: with it on, GitHub only
     # lets a PR's own author squash-merge it, which would block merging
-    # Dependabot's PRs. You still sign your own commits locally, so they show as "Verified".
+    # Dependabot's PRs. Commits are signed locally, so they show as "Verified".
 
     pull_request {
-      # 0 approvals: you can't approve your own PR, and you're the only
+      # 0 approvals: Can't self-approve an owned PR, and I'm the only
       # developer. Requiring a PR still forces every change through CI and
       # leaves a written record of what changed and why.
       required_approving_review_count = 0
@@ -44,8 +44,7 @@ resource "github_repository_ruleset" "main" {
       require_code_owner_review       = false
       require_last_push_approval      = false
 
-      # Any review comment (yours, or an automated reviewer's) has to be
-      # resolved before merging.
+      # Any review comment has to be resolved before merging.
       required_review_thread_resolution = true
     }
 
