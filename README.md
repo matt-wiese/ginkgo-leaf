@@ -4,7 +4,7 @@ Handmade wooden pet urns from Edmonds, Washington, and the production stack behi
 
 [![CI](https://github.com/matt-wiese/ginkgo-leaf/actions/workflows/ci.yml/badge.svg)](https://github.com/matt-wiese/ginkgo-leaf/actions/workflows/ci.yml)
 
-> **Status:** GitHub setup now compeleted (December 2026). Nothing is for sale yet.
+> **Status:** GitHub setup now completed (December 2026). Nothing is for sale yet.
 
 ## What's in this repository
 
