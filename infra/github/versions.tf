@@ -22,7 +22,10 @@ terraform {
     }
   }
 
-  # State is stored locally for now, in terraform.tfstate next to this file
-  # (git-ignored). AWS phase will add a `backend "s3"` block here and run
-  # `terraform init -migrate-state` to move it into S3.
+  backend "s3" {
+    bucket       = "ginkgo-leaf-terraform-state"
+    key          = "github/terraform.tfstate"
+    region       = "us-west-2"
+    use_lockfile = true
+  }
 }
