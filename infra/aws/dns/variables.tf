@@ -1,0 +1,31 @@
+variable "region" {
+  description = "AWS Region for the provider. Route 53 itself is global."
+  type        = string
+  default     = "us-west-2"
+}
+
+variable "management_account_id" {
+  description = "12-digit ID of the management account, where the domain and zone live."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[0-9]{12}$", var.management_account_id))
+    error_message = "management_account_id must be a 12-digit AWS account ID."
+  }
+}
+
+variable "domain_name" {
+  description = "The shop's domain."
+  type        = string
+  default     = "ginkgo-leaf.com"
+}
+
+variable "hosted_zone_id" {
+  description = "ID of the hosted zone Route 53 created when the domain was registered."
+  type        = string
+
+  validation {
+    condition     = can(regex("^Z[A-Z0-9]+$", var.hosted_zone_id))
+    error_message = "hosted_zone_id looks like Z0123456789ABCDEFGHIJ (without /hostedzone/)."
+  }
+}

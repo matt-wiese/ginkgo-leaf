@@ -27,6 +27,7 @@ updates:
     directories:
       - /infra/github
       - /infra/aws/bootstrap
+      - /infra/aws/dns
     schedule:
       interval: weekly
       day: monday
