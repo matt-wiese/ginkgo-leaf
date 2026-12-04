@@ -44,3 +44,14 @@ variable "google_dkim_public_key" {
     error_message = "Paste the whole TXT value from the Admin console, starting with v=DKIM1;"
   }
 }
+
+variable "dmarc_policy" {
+  description = "What receivers do with mail that fails DMARC: none (report only), quarantine (spam folder), reject."
+  type        = string
+  default     = "none"
+
+  validation {
+    condition     = contains(["none", "quarantine", "reject"], var.dmarc_policy)
+    error_message = "dmarc_policy must be none, quarantine or reject."
+  }
+}
