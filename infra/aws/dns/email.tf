@@ -34,3 +34,13 @@ resource "aws_route53_record" "google_dkim" {
   ttl     = 300
   records = [join("\"\"", regexall(".{1,255}", var.google_dkim_public_key))]
 }
+
+# --- DMARC: policy for mail that fails, and where to send reports ---------------
+# Tightened over time by changing var.dmarc_policy: none → quarantine → reject.
+resource "aws_route53_record" "dmarc" {
+  zone_id = aws_route53_zone.main.zone_id
+  name    = "_dmarc.${var.domain_name}"
+  type    = "TXT"
+  ttl     = 300
+  records = ["v=DMARC1; p=${var.dmarc_policy}; rua=mailto:dmarc@${var.domain_name}"]
+}
