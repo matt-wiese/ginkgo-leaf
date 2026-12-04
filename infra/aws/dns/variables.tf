@@ -29,3 +29,8 @@ variable "hosted_zone_id" {
     error_message = "hosted_zone_id looks like Z0123456789ABCDEFGHIJ (without /hostedzone/)."
   }
 }
+
+variable "google_site_verification" {
+  description = "Code from the Google Workspace setup tool, without the 'google-site-verification=' prefix. Not secret: it's published in DNS."
+  type        = string
+}
