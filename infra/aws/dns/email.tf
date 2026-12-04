@@ -22,3 +22,15 @@ resource "aws_route53_record" "apex_mx" {
   ttl     = 300
   records = ["1 smtp.google.com"] # priority, then mail server
 }
+
+# --- DKIM: the public key for Google's signature on our mail -------------------
+# One DNS string holds at most 255 characters and a 2048-bit key is longer, so
+# regexall cuts it into 255-character chunks and join() puts \"\" between them.
+# Route 53 stores those as separate strings in ONE value; receivers rejoin them.
+resource "aws_route53_record" "google_dkim" {
+  zone_id = aws_route53_zone.main.zone_id
+  name    = "google._domainkey.${var.domain_name}"
+  type    = "TXT"
+  ttl     = 300
+  records = [join("\"\"", regexall(".{1,255}", var.google_dkim_public_key))]
+}

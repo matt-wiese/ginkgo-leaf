@@ -34,3 +34,13 @@ variable "google_site_verification" {
   description = "Code from the Google Workspace setup tool, without the 'google-site-verification=' prefix. Not secret: it's published in DNS."
   type        = string
 }
+
+variable "google_dkim_public_key" {
+  description = "Google Workspace DKIM TXT value (starts with v=DKIM1). Public by design: it's published in DNS."
+  type        = string
+
+  validation {
+    condition     = startswith(var.google_dkim_public_key, "v=DKIM1;")
+    error_message = "Paste the whole TXT value from the Admin console, starting with v=DKIM1;"
+  }
+}
