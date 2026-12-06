@@ -23,3 +23,13 @@ variable "organization_id" {
     error_message = "organization_id looks like o-a1b2c3d4e5."
   }
 }
+
+variable "owner_email" {
+  description = "Base address for the new accounts' emails (matt+aws-staging@...). Set in owner.private.auto.tfvars, which is git-ignored."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[^@+[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$", var.owner_email))
+    error_message = "owner_email must be a plain address like matt@ginkgo-leaf.com, without a +tag."
+  }
+}
