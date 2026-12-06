@@ -8,6 +8,8 @@
 # Saved plans can contain secrets too.
 *.tfplan
 tfplan
+# Private values (like email addresses) that must never reach the public repo.
+*.private.auto.tfvars
 crash.log
 crash.*.log
 override.tf

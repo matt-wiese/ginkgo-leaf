@@ -12,3 +12,8 @@ output "workloads_ou_id" {
   description = "The OU that holds the staging and production accounts."
   value       = aws_organizations_organizational_unit.workloads.id
 }
+
+output "account_ids" {
+  description = "Account IDs of the workload accounts."
+  value       = { for key, account in aws_organizations_account.workload : key => account.id }
+}
