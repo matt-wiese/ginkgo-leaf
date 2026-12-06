@@ -53,6 +53,7 @@ Customer ──▶ CloudFront ──▶ S3: React + TypeScript storefront
 - [ADR 0002: Public monorepo on GitHub Free](docs/adr/0002-public-monorepo-on-github-free.md)
 - [ADR 0003: Application stack](docs/adr/0003-application-stack.md)
 - [ADR 0004: Rename the project to Ginkgo Leaf ](docs/adr/0004-rename-to-ginkgo-leaf.md)
+- [ADR 0005: Manage GWS by Hand ](docs/adr/0005-manage-gws-by-hand.md)
 
 ## Security
 
