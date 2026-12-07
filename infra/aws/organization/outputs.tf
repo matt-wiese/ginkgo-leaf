@@ -17,3 +17,17 @@ output "account_ids" {
   description = "Account IDs of the workload accounts."
   value       = { for key, account in aws_organizations_account.workload : key => account.id }
 }
+
+output "aws_cli_profiles" {
+  description = "Paste into ~/.aws/config: one profile per Identity Center assignment."
+  value = join("\n", [
+    for assignment in values(local.owner_assignments) : <<-EOT
+      [profile gl-${assignment.account}${assignment.permission_set == "read_only" ? "-readonly" : ""}]
+      sso_session    = ginkgo-leaf
+      sso_account_id = ${local.account_ids[assignment.account]}
+      sso_role_name  = ${local.permission_sets[assignment.permission_set].name}
+      region         = ${var.region}
+      output         = json
+    EOT
+  ])
+}
