@@ -33,3 +33,8 @@ variable "owner_email" {
     error_message = "owner_email must be a plain address like matt@ginkgo-leaf.com, without a +tag."
   }
 }
+
+variable "sso_username" {
+  description = "Your IAM Identity Center user name (set in owner.private.auto.tfvars)."
+  type        = string
+}
