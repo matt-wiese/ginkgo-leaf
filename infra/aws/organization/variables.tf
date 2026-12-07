@@ -38,3 +38,14 @@ variable "sso_username" {
   description = "Your IAM Identity Center user name (set in owner.private.auto.tfvars)."
   type        = string
 }
+
+variable "monthly_budget_usd" {
+  description = "Monthly AWS spend (whole organization) that triggers budget alerts."
+  type        = number
+  default     = 75
+
+  validation {
+    condition     = var.monthly_budget_usd > 0
+    error_message = "monthly_budget_usd must be greater than 0."
+  }
+}
