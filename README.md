@@ -54,6 +54,7 @@ Customer ──▶ CloudFront ──▶ S3: React + TypeScript storefront
 - [ADR 0003: Application stack](docs/adr/0003-application-stack.md)
 - [ADR 0004: Rename the project to Ginkgo Leaf ](docs/adr/0004-rename-to-ginkgo-leaf.md)
 - [ADR 0005: Manage GWS by Hand ](docs/adr/0005-manage-gws-by-hand.md)
+- [ADR 0006: Separate AWS accounts for staging and production ](docs/adr/0006-aws-account-structure.md)
 
 ## Security
 
