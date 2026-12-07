@@ -49,6 +49,7 @@ resource "github_repository" "site" {
 
   lifecycle {
     prevent_destroy = true
+    ignore_changes  = [vulnerability_alerts]
   }
 }
 
