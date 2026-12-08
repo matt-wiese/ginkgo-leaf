@@ -14,5 +14,4 @@ terraform {
     region       = "us-west-2"
     use_lockfile = true
   }
-
 }
