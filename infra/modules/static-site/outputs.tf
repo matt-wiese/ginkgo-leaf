@@ -1,0 +1,19 @@
+output "bucket_name" {
+  description = "Content bucket; the deploy workflow uploads here."
+  value       = aws_s3_bucket.this.id
+}
+
+output "distribution_id" {
+  description = "For cache invalidations after a deploy."
+  value       = aws_cloudfront_distribution.this.id
+}
+
+output "distribution_arn" {
+  description = "For IAM policies scoped to this distribution."
+  value       = aws_cloudfront_distribution.this.arn
+}
+
+output "distribution_domain_name" {
+  description = "The dxxxx.cloudfront.net address; the target for DNS alias records."
+  value       = aws_cloudfront_distribution.this.domain_name
+}
