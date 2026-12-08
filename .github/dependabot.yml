@@ -29,6 +29,7 @@ updates:
       - /infra/aws/bootstrap
       - /infra/aws/dns
       - /infra/aws/organization
+      - /infra/aws/staging/bootstrap
     schedule:
       interval: weekly
       day: monday
