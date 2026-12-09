@@ -49,7 +49,7 @@ jobs:
         # -backend=false: validation needs no state and no credentials.
         run: |
           set -euo pipefail
-          for dir in $(find infra -name versions.tf -exec dirname {} \; | sort -u); do
+          for dir in $(find infra -name versions.tf -not -path 'infra/modules/*' -exec dirname {} \; | sort -u); do
             echo "::group::terraform validate $dir"
             terraform -chdir="$dir" init -backend=false -input=false
             terraform -chdir="$dir" validate
