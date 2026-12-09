@@ -9,3 +9,7 @@ output "distribution_id" {
 output "distribution_domain_name" {
   value = module.site.distribution_domain_name
 }
+
+output "certificate_arn" {
+  value = module.site.certificate_arn
+}
