@@ -17,3 +17,8 @@ output "distribution_domain_name" {
   description = "The dxxxx.cloudfront.net address; the target for DNS alias records."
   value       = aws_cloudfront_distribution.this.domain_name
 }
+
+output "certificate_arn" {
+  description = "Issued ACM certificate (us-east-1) for the distribution."
+  value       = aws_acm_certificate_validation.this.certificate_arn
+}
