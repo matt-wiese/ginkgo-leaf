@@ -28,3 +28,21 @@ variable "zone_id" {
   description = "Route 53 hosted zone for domain_names, reached through the aws.dns provider."
   type        = string
 }
+
+variable "noindex" {
+  description = "Ask search engines not to index this site (X-Robots-Tag). Use for non-production."
+  type        = bool
+  default     = false
+}
+
+variable "hsts_max_age_seconds" {
+  description = "How long browsers remember to use HTTPS only."
+  type        = number
+  default     = 31536000 # one year
+}
+
+variable "content_security_policy" {
+  description = "Content-Security-Policy header. Extend it per site when pages load from other origins."
+  type        = string
+  default     = "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+}
