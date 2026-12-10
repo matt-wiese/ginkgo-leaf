@@ -27,3 +27,8 @@ output "url" {
   description = "The site's main address."
   value       = "https://${var.domain_names[0]}"
 }
+
+output "bucket_arn" {
+  description = "Content bucket ARN, for deploy permissions."
+  value       = aws_s3_bucket.this.arn
+}

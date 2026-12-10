@@ -17,3 +17,11 @@ output "certificate_arn" {
 output "url" {
   value = module.site.url
 }
+
+output "deploy_role_arn" {
+  value = module.deploy_role.role_arn
+}
+
+output "distribution_arn" {
+  value = module.site.distribution_arn
+}
