@@ -13,3 +13,7 @@ output "distribution_domain_name" {
 output "certificate_arn" {
   value = module.site.certificate_arn
 }
+
+output "url" {
+  value = module.site.url
+}

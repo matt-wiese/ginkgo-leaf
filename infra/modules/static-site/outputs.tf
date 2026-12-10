@@ -22,3 +22,8 @@ output "certificate_arn" {
   description = "Issued ACM certificate (us-east-1) for the distribution."
   value       = aws_acm_certificate_validation.this.certificate_arn
 }
+
+output "url" {
+  description = "The site's main address."
+  value       = "https://${var.domain_names[0]}"
+}
