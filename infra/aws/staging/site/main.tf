@@ -11,5 +11,5 @@ module "site" {
   bucket_name  = "ginkgo-leaf-staging-site"
   domain_names = ["staging.ginkgo-leaf.com"]
   zone_id      = var.dns_zone_id
-  noindex      = "true"
+  noindex      = true
 }

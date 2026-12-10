@@ -23,3 +23,8 @@ variable "dns_zone_id" {
   description = "ID of the ginkgo-leaf.com hosted zone (infra/aws/dns output zone_id)."
   type        = string
 }
+
+variable "github_subject_prefix" {
+  description = "Immutable OIDC subject prefix for the repository (gh api output from session 9)."
+  type        = string
+}
