@@ -52,4 +52,9 @@ jobs:
         run: |
           curl -fsS "$SITE_URL" | grep -q 'Ginkgo Leaf'
           curl -fsSI "$SITE_URL" | grep -qi '^strict-transport-security'
-          curl -fsSI "$SITE_URL/fonts/melodrama-v1/Melodrama-Bold.woff2" | grep -qi '^content-type: font/woff2'
+          # Every path the page refers to must be served (catches typos and case mistakes).
+          { grep -ohE '(src|href)="/[^"]+"' site/*.html | cut -d'"' -f2
+            grep -ohE 'url\("/[^"]+"\)' site/*.css | cut -d'"' -f2
+          } | sort -u | while read -r path; do
+            curl -fsS -o /dev/null "$SITE_URL$path" || { echo "::error::$path is referenced but not served"; exit 1; }
+          done
