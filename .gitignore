@@ -48,3 +48,11 @@ Thumbs.db
 
 # --- Internal Documents ------------------------------------------------
 # docs/setup/
+
+# --- Fonts ------------------------------------------------
+# Licensed fonts are served from a private bucket and must never be committed (ITF FFL).
+*.woff
+*.woff2
+*.otf
+*.ttf
+*.eot
