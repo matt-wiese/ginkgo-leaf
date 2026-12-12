@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ginkgo Leaf · Handmade wooden pet urns</title>
+  <meta name="description" content="Handmade wooden urns for the pets we love, made in Edmonds, Washington. Opening soon.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/assets/leaf.png" type="image/png">
+  <!-- Fonts are fetched in CORS mode, so a font preload needs crossorigin even on the same origin. -->
+  <link rel="preload" href="/fonts/melodrama-v1/Melodrama-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <!-- Not deferred on purpose: it applies a saved theme before the first paint. -->
+  <script src="/theme.js"></script>
+</head>
+<body>
+  <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false" title="Toggle dark theme" hidden>
+    <svg class="when-light" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>
+    </svg>
+    <svg class="when-dark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="4.25"/>
+      <path d="M12 2.5v2.25M12 19.25v2.25M2.5 12h2.25M19.25 12h2.25M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>
+    </svg>
+  </button>
+
+  <main>
+    <img class="leaf when-light" src="/assets/leaf.png" width="593" height="520" alt="">
+    <img class="leaf when-dark" src="/assets/leaf-dark.png" width="593" height="520" alt="">
+    <h1>Ginkgo Leaf</h1>
+    <p class="tagline">Handmade wooden urns for the pets we love.</p>
+    <p class="soon">Opening soon</p>
+  </main>
+
+  <footer>Made by hand in Edmonds, Washington</footer>
+</body>
+</html>
