@@ -25,3 +25,7 @@ output "deploy_role_arn" {
 output "distribution_arn" {
   value = module.site.distribution_arn
 }
+
+output "fonts_bucket_name" {
+  value = module.site.fonts_bucket_name
+}

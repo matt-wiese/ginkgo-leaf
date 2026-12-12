@@ -46,3 +46,9 @@ variable "content_security_policy" {
   type        = string
   default     = "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 }
+
+variable "fonts_bucket_name" {
+  description = "Private bucket for licensed web fonts, served at /fonts/*. Its files are uploaded by hand and never live in Git. Null to skip."
+  type        = string
+  default     = null
+}

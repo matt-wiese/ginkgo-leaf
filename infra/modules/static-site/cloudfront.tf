@@ -35,6 +35,31 @@ resource "aws_cloudfront_distribution" "this" {
     response_headers_policy_id = aws_cloudfront_response_headers_policy.this.id
   }
 
+  dynamic "origin" {
+    for_each = local.fonts_enabled ? [1] : []
+
+    content {
+      origin_id                = "fonts"
+      domain_name              = one(aws_s3_bucket.fonts[*].bucket_regional_domain_name)
+      origin_access_control_id = aws_cloudfront_origin_access_control.this.id
+    }
+  }
+
+  dynamic "ordered_cache_behavior" {
+    for_each = local.fonts_enabled ? [1] : []
+
+    content {
+      path_pattern               = "/fonts/*"
+      target_origin_id           = "fonts"
+      viewer_protocol_policy     = "redirect-to-https"
+      allowed_methods            = ["GET", "HEAD"]
+      cached_methods             = ["GET", "HEAD"]
+      compress                   = false # WOFF2 is already compressed
+      cache_policy_id            = data.aws_cloudfront_cache_policy.caching_optimized.id
+      response_headers_policy_id = aws_cloudfront_response_headers_policy.this.id
+    }
+  }
+
   restrictions {
     geo_restriction {
       restriction_type = "none"
