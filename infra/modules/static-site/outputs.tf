@@ -32,3 +32,8 @@ output "bucket_arn" {
   description = "Content bucket ARN, for deploy permissions."
   value       = aws_s3_bucket.this.arn
 }
+
+output "fonts_bucket_name" {
+  description = "Where to upload licensed fonts (null when not enabled)."
+  value       = one(aws_s3_bucket.fonts[*].id)
+}

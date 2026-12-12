@@ -7,9 +7,10 @@ module "site" {
     aws.dns       = aws.dns
   }
 
-  name         = "ginkgo-leaf-staging"
-  bucket_name  = "ginkgo-leaf-staging-site"
-  domain_names = ["staging.ginkgo-leaf.com"]
-  zone_id      = var.dns_zone_id
-  noindex      = true
+  name              = "ginkgo-leaf-staging"
+  bucket_name       = "ginkgo-leaf-staging-site"
+  domain_names      = ["staging.ginkgo-leaf.com"]
+  zone_id           = var.dns_zone_id
+  noindex           = true
+  fonts_bucket_name = "ginkgo-leaf-staging-fonts"
 }
