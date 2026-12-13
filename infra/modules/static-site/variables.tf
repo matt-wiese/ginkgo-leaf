@@ -52,3 +52,9 @@ variable "fonts_bucket_name" {
   type        = string
   default     = null
 }
+
+variable "basic_auth" {
+  description = "Require HTTP Basic auth on every request (non-production). The credential is set out of band in the KeyValueStore, never in Terraform."
+  type        = bool
+  default     = false
+}

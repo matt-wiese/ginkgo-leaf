@@ -37,3 +37,8 @@ output "fonts_bucket_name" {
   description = "Where to upload licensed fonts (null when not enabled)."
   value       = one(aws_s3_bucket.fonts[*].id)
 }
+
+output "basic_auth_kvs_arn" {
+  description = "KeyValueStore holding the login hash (null when basic_auth is off)."
+  value       = one(aws_cloudfront_key_value_store.auth[*].arn)
+}
