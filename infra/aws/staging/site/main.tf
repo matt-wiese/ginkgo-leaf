@@ -12,5 +12,6 @@ module "site" {
   domain_names      = ["staging.ginkgo-leaf.com"]
   zone_id           = var.dns_zone_id
   noindex           = true
+  basic_auth        = true
   fonts_bucket_name = "ginkgo-leaf-staging-fonts"
 }

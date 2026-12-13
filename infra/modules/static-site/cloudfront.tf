@@ -33,6 +33,15 @@ resource "aws_cloudfront_distribution" "this" {
     compress                   = true
     cache_policy_id            = data.aws_cloudfront_cache_policy.caching_optimized.id
     response_headers_policy_id = aws_cloudfront_response_headers_policy.this.id
+
+    dynamic "function_association" {
+      for_each = var.basic_auth ? [1] : []
+
+      content {
+        event_type   = "viewer-request"
+        function_arn = one(aws_cloudfront_function.basic_auth[*].arn)
+      }
+    }
   }
 
   dynamic "origin" {
@@ -57,6 +66,15 @@ resource "aws_cloudfront_distribution" "this" {
       compress                   = false # WOFF2 is already compressed
       cache_policy_id            = data.aws_cloudfront_cache_policy.caching_optimized.id
       response_headers_policy_id = aws_cloudfront_response_headers_policy.this.id
+
+      dynamic "function_association" {
+        for_each = var.basic_auth ? [1] : []
+
+        content {
+          event_type   = "viewer-request"
+          function_arn = one(aws_cloudfront_function.basic_auth[*].arn)
+        }
+      }
     }
   }
 

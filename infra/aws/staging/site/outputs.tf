@@ -29,3 +29,7 @@ output "distribution_arn" {
 output "fonts_bucket_name" {
   value = module.site.fonts_bucket_name
 }
+
+output "basic_auth_kvs_arn" {
+  value = module.site.basic_auth_kvs_arn
+}
