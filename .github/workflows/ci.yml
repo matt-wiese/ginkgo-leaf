@@ -56,12 +56,49 @@ jobs:
             echo "::endgroup::"
           done
 
+  workflows:
+    name: workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ACTIONLINT_VERSION: "1.7.12"
+      ACTIONLINT_SHA256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install actionlint (pinned version, verified checksum)
+        run: |
+          archive="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -fsSLO "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/${archive}"
+          echo "${ACTIONLINT_SHA256}  ${archive}" | sha256sum --check --strict
+          tar -xzf "$archive" actionlint
+
+      - name: Lint workflows (with ShellCheck on run scripts)
+        run: |
+          shellcheck --version | head -2
+          # $err belongs to actionlint's Go template, not the shell: the single quotes are intentional.
+          # shellcheck disable=SC2016
+          ./actionlint -format '{{range $err := .}}::error file={{$err.Filepath}},line={{$err.Line}},col={{$err.Column}}::{{$err.Message}}{{"\n"}}{{end}}'
+
+      - name: Every action pinned to a full commit SHA
+        run: |
+          unpinned=$(grep -rnE '^[[:space:]-]*uses:' .github/workflows \
+                       | grep -vE 'uses:[[:space:]]*\./' \
+                       | grep -vE '@[0-9a-f]{40}([[:space:]]|$)' || true)
+          if [ -n "$unpinned" ]; then
+            echo "::error::Pin every action to a full 40-character commit SHA:"
+            echo "$unpinned"
+            exit 1
+          fi
+
   # Gate job: the single required check. It runs even if a job above failed
   # (`if: always()`), and fails unless every job in `needs` succeeded.
   ci-passed:
     name: ci-passed
     if: always()
-    needs: [terraform]
+    needs: [terraform, workflows]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

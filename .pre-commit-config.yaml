@@ -35,3 +35,8 @@ repos:
         language: system
         pass_filenames: false
         files: \.tf$
+
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12              # should equal ACTIONLINT_VERSION in ci.yml
+    hooks:
+      - id: actionlint-system   # uses the actionlint
