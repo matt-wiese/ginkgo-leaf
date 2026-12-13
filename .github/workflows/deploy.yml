@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   staging:
+    name: staging
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     environment:
       name: staging
@@ -50,9 +52,10 @@ jobs:
         env:
           SITE_URL: ${{ vars.SITE_URL }}
         run: |
-          curl -fsS "$SITE_URL" | grep -q 'Ginkgo Leaf'
-          curl -fsSI "$SITE_URL" | grep -qi '^strict-transport-security'
-          # Every path the page refers to must be served (catches typos and case mistakes).
+          page=$(curl -fsS "$SITE_URL")
+          headers=$(curl -fsSI "$SITE_URL")
+          grep -q 'Ginkgo Leaf' <<< "$page" || { echo "::error::page text missing"; exit 1; }
+          grep -qi '^strict-transport-security' <<< "$headers" || { echo "::error::HSTS header missing"; exit 1; }
           { grep -ohE '(src|href)="/[^"]+"' site/*.html | cut -d'"' -f2
             grep -ohE 'url\("/[^"]+"\)' site/*.css | cut -d'"' -f2
           } | sort -u | while read -r path; do
