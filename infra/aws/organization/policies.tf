@@ -22,6 +22,10 @@ resource "aws_organizations_policy" "deny_leave_organization" {
 # --- Root users of member accounts can't act -------------------------------------
 # Break-glass: to do a root-only task (e.g. closing an account), remove the
 # attachment below in a PR, do the task, then restore it.
+#
+# Root-only tasks run from the management account with sts:AssumeRoot, which the
+# condition below exempts (ADR 0010). Only a task that needs a full root sign-in
+# means removing the attachment below in a PR, doing the task, then restoring it.
 data "aws_iam_policy_document" "deny_root_user" {
   statement {
     sid       = "DenyRootUser"
