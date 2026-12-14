@@ -94,12 +94,31 @@ jobs:
             exit 1
           fi
 
+  site:
+    name: site
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Every path the page refers to is in the repo, with exact case
+        # /fonts/ is excluded: licensed fonts live in a private bucket, never in Git.
+        run: |
+          { grep -ohE '(src|href)="/[^"]+"' site/*.html | cut -d'"' -f2
+            grep -ohE 'url\("/[^"]+"\)' site/*.css | cut -d'"' -f2
+          } | sort -u | grep -v '^/fonts/' | while read -r path; do
+            git ls-files --error-unmatch "site$path" > /dev/null 2>&1 \
+              || { echo "::error::site$path is referenced but not tracked (check letter case)"; exit 1; }
+          done
+
   # Gate job: the single required check. It runs even if a job above failed
   # (`if: always()`), and fails unless every job in `needs` succeeded.
   ci-passed:
     name: ci-passed
     if: always()
-    needs: [terraform, workflows]
+    needs: [terraform, workflows, site]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
