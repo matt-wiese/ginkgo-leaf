@@ -4,15 +4,21 @@ Handmade wooden pet urns from Edmonds, Washington, and the production stack behi
 
 [![CI](https://github.com/matt-wiese/ginkgo-leaf/actions/workflows/ci.yml/badge.svg)](https://github.com/matt-wiese/ginkgo-leaf/actions/workflows/ci.yml)
 
-> **Status:** GitHub setup now completed (December 2026). Nothing is for sale yet.
+> **Status:** December 2026. Foundations are in place, and the coming-soon page is live at ginkgo-leaf.com. Nothing is for sale yet.
 
 ## What's in this repository
 
 | Path | What it is |
 |---|---|
-| `infra/github/` | Terraform that manages this repository's own settings: branch rules, deployment environments, Actions permissions, security features |
+| `infra/github/` | This repository's own settings: branch rules, environments, Actions permissions, deploy variables |
+| `infra/aws/organization/` | AWS Organizations: staging and production accounts, guardrail SCPs, Identity Center access, budget and cost-anomaly alerts |
+| `infra/aws/dns/` | The `ginkgo-leaf.com` zone: email records, plus scoped roles that let each environment manage only its own site records |
+| `infra/aws/**/bootstrap/` | Terraform state buckets, one per account |
+| `infra/aws/{staging,production}/site/` | Each environment's site: S3, CloudFront, certificate, DNS. Staging requires a login |
+| `infra/modules/` | Reusable modules: `state-bucket`, `static-site`, `github-deploy-role` |
+| `site/` | The coming-soon page, deployed by GitHub Actions |
 | `docs/adr/` | Architecture decision records: what was decided, and why |
-| `.github/` | CI workflow, Dependabot, pull request template, code owners |
+| `.github/` | CI (Terraform, workflow lint, site checks), the deploy workflow, Dependabot, PR template, code owners |
 
 Coming next: `infra/aws/` (accounts, networking, hosting), `web/` (React storefront) and `api/` (Node API).
 
