@@ -61,6 +61,11 @@ Customer ──▶ CloudFront ──▶ S3: React + TypeScript storefront
 - [ADR 0004: Rename the project to Ginkgo Leaf ](docs/adr/0004-rename-to-ginkgo-leaf.md)
 - [ADR 0005: Manage GWS by Hand ](docs/adr/0005-manage-gws-by-hand.md)
 - [ADR 0006: Separate AWS accounts for staging and production ](docs/adr/0006-aws-account-structure.md)
+- [ADR 0007: DNS records and Terraform state across accounts](docs/adr/0007-dns-and-state-across-accounts.md)
+- [ADR 0008: Licensed fonts outside Git](docs/adr/0008-licensed-fonts-outside-git.md)
+- [ADR 0009: Private staging behind Basic auth](docs/adr/0009-private-staging.md)
+- [ADR 0010: Centralized root access for member accounts](docs/adr/0010-centralized-root-access.md)
+- [ADR 0011: Deploy pipeline with approval for production](docs/adr/0011-deploy-pipeline.md)
 
 ## Security
 
