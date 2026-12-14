@@ -9,4 +9,11 @@ deploy_targets = {
     DISTRIBUTION_ID = "E37BTE58VEUDQW"
     SITE_URL        = "https://staging.ginkgo-leaf.com"
   }
+
+  production = {
+    AWS_ROLE_ARN    = "arn:aws:iam::002639037514:role/ginkgo-leaf-production-deploy"
+    SITE_BUCKET     = "ginkgo-leaf-production-site"
+    DISTRIBUTION_ID = "E3B0U11JLL5BB4"
+    SITE_URL        = "https://ginkgo-leaf.com"
+  }
 }
