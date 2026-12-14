@@ -34,6 +34,14 @@ data "aws_iam_policy_document" "deny_root_user" {
       variable = "aws:PrincipalArn"
       values   = ["arn:aws:iam::*:root"]
     }
+
+    # Privileged sessions started from the management account (sts:AssumeRoot) set
+    # aws:AssumedRoot; direct root sign-ins don't. Deny only when it's absent.
+    condition {
+      test     = "Null"
+      variable = "aws:AssumedRoot"
+      values   = ["true"]
+    }
   }
 }
 

@@ -5,6 +5,8 @@ resource "aws_organizations_organization" "this" {
   # enabled today, or Terraform removes the missing ones.
   aws_service_access_principals = [
     "sso.amazonaws.com", # IAM Identity Center
+    "iam.amazonaws.com", # centralized root access
+    "sso.amazonaws.com", # IAM Identity Center
   ]
 
   # Guardrail policies for member accounts. Turning this on attaches the
