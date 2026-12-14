@@ -49,7 +49,12 @@ jobs:
       - name: Upload site
         env:
           SITE_BUCKET: ${{ vars.SITE_BUCKET }}
-        run: aws s3 sync site/ "s3://${SITE_BUCKET}/" --delete
+        # Browsers check back for every file (max-age=0), so a deploy shows on the next
+        # page load and an unchanged file costs a 304. CloudFront keeps files for a day
+        # (s-maxage); each deploy's invalidation clears them sooner.
+        run: |
+          aws s3 sync site/ "s3://${SITE_BUCKET}/" --delete \
+            --cache-control "max-age=0, s-maxage=86400"
 
       - name: Invalidate CloudFront cache
         env:
@@ -74,6 +79,7 @@ jobs:
           headers=$(curl -fsSI "${auth[@]}" "$SITE_URL")
           grep -q 'Ginkgo Leaf' <<< "$page" || { echo "::error::page text missing"; exit 1; }
           grep -qi '^strict-transport-security' <<< "$headers" || { echo "::error::HSTS header missing"; exit 1; }
+          grep -qi '^cache-control:.*s-maxage' <<< "$headers" || { echo "::error::Cache-Control header missing"; exit 1; }
           # Every path the page refers to must be served (catches typos and case mistakes).
           { grep -ohE '(src|href)="/[^"]+"' site/*.html | cut -d'"' -f2
             grep -ohE 'url\("/[^"]+"\)' site/*.css | cut -d'"' -f2
