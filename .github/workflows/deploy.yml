@@ -51,13 +51,21 @@ jobs:
       - name: Smoke test
         env:
           SITE_URL: ${{ vars.SITE_URL }}
+          BASIC_AUTH: ${{ secrets.BASIC_AUTH }} # only environments that require a login have it
         run: |
-          page=$(curl -fsS "$SITE_URL")
-          headers=$(curl -fsSI "$SITE_URL")
+          auth=()
+          if [ -n "$BASIC_AUTH" ]; then
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL")
+            [ "$code" = 401 ] || { echo "::error::expected 401 without credentials, got $code"; exit 1; }
+            auth=(--user "$BASIC_AUTH")
+          fi
+          page=$(curl -fsS "${auth[@]}" "$SITE_URL")
+          headers=$(curl -fsSI "${auth[@]}" "$SITE_URL")
           grep -q 'Ginkgo Leaf' <<< "$page" || { echo "::error::page text missing"; exit 1; }
           grep -qi '^strict-transport-security' <<< "$headers" || { echo "::error::HSTS header missing"; exit 1; }
+          # Every path the page refers to must be served (catches typos and case mistakes).
           { grep -ohE '(src|href)="/[^"]+"' site/*.html | cut -d'"' -f2
             grep -ohE 'url\("/[^"]+"\)' site/*.css | cut -d'"' -f2
           } | sort -u | while read -r path; do
-            curl -fsS -o /dev/null "$SITE_URL$path" || { echo "::error::$path is referenced but not served"; exit 1; }
+            curl -fsS -o /dev/null "${auth[@]}" "$SITE_URL$path" || { echo "::error::$path is referenced but not served"; exit 1; }
           done
