@@ -21,13 +21,10 @@ async function handler(event) {
     return DENY;
   }
 
-  let expected;
-  try {
-    expected = await kvs.get('credential_sha256');
-  } catch (err) {
-    return DENY; // no credential configured yet
-  }
-
   const presented = crypto.createHash('sha256').update(header.value.slice(6)).digest('hex');
-  return presented === expected ? event.request : DENY;
+  try {
+    return (await kvs.exists(presented)) ? event.request : DENY;
+  } catch (err) {
+    return DENY;
+  }
 }
