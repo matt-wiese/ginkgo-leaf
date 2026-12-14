@@ -15,7 +15,7 @@ on:
         required: true
     secrets:
       BASIC_AUTH:
-        description: user:password for a login-protected environment. Comes from the environment itself; callers don't pass it.
+        description: user:password for a login-protected environment. The caller passes it by name; the value comes from the job's environment.
         required: false
 
 permissions: {}
