@@ -1,0 +1,82 @@
+# Reusable deploy, called once per environment by deploy.yml: syncs site/ to
+# that environment's bucket, refreshes CloudFront, and smoke-tests the live URL.
+#
+# Each value comes from the GitHub environment the job runs in:
+# (infra/github/deploy_variables.tf)
+
+name: Deploy site
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: GitHub environment to deploy to (staging or production).
+        type: string
+        required: true
+    secrets:
+      BASIC_AUTH:
+        description: user:password for a login-protected environment. Comes from the environment itself; callers don't pass it.
+        required: false
+
+permissions: {}
+
+jobs:
+  deploy:
+    name: deploy
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ vars.SITE_URL }}
+    # One deploy at a time per environment, so a production approval that's
+    # still waiting never holds up staging.
+    concurrency:
+      group: deploy-${{ inputs.environment }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write # job requests an OIDC token
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-west-2
+
+      - name: Upload site
+        env:
+          SITE_BUCKET: ${{ vars.SITE_BUCKET }}
+        run: aws s3 sync site/ "s3://${SITE_BUCKET}/" --delete
+
+      - name: Invalidate CloudFront cache
+        env:
+          DISTRIBUTION_ID: ${{ vars.DISTRIBUTION_ID }}
+        run: |
+          id=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" \
+                 --paths '/*' --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION_ID" --id "$id"
+
+      - name: Smoke test
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          BASIC_AUTH: ${{ secrets.BASIC_AUTH }} # only environments that require a login have it
+        run: |
+          auth=()
+          if [ -n "$BASIC_AUTH" ]; then
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL")
+            [ "$code" = 401 ] || { echo "::error::expected 401 without credentials, got $code"; exit 1; }
+            auth=(--user "$BASIC_AUTH")
+          fi
+          page=$(curl -fsS "${auth[@]}" "$SITE_URL")
+          headers=$(curl -fsSI "${auth[@]}" "$SITE_URL")
+          grep -q 'Ginkgo Leaf' <<< "$page" || { echo "::error::page text missing"; exit 1; }
+          grep -qi '^strict-transport-security' <<< "$headers" || { echo "::error::HSTS header missing"; exit 1; }
+          # Every path the page refers to must be served (catches typos and case mistakes).
+          { grep -ohE '(src|href)="/[^"]+"' site/*.html | cut -d'"' -f2
+            grep -ohE 'url\("/[^"]+"\)' site/*.css | cut -d'"' -f2
+          } | sort -u | while read -r path; do
+            curl -fsS -o /dev/null "${auth[@]}" "$SITE_URL$path" || { echo "::error::$path is referenced but not served"; exit 1; }
+          done
