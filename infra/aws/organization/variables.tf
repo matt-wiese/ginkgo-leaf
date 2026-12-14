@@ -25,7 +25,7 @@ variable "organization_id" {
 }
 
 variable "owner_email" {
-  description = "Base address for the new accounts' emails (matt+aws-staging@...). Set in owner.private.auto.tfvars, which is git-ignored."
+  description = "Base address for the new accounts' emails (user+aws-staging@example.com). Set in owner.private.auto.tfvars, which is git-ignored."
   type        = string
 
   validation {

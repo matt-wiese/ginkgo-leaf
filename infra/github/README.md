@@ -25,4 +25,4 @@ terraform -chdir=infra/github apply
 
 If you change a setting in the GitHub web UI instead, the next `plan` shows it as drift and `apply` puts it back. The code is the source of truth.
 
-State is local for now (`terraform.tfstate`, git-ignored). It moves to S3 in the AWS setup step.
+State is in S3 (`ginkgo-leaf-terraform-state`, `key github/terraform.tfstate`) in the management account. Run with `AWS_PROFILE=gl-management`.
