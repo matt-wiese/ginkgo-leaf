@@ -1,3 +1,11 @@
+locals {
+  # At most one of these exists (see the redirect_to_primary validation).
+  viewer_request_function_arn = one(concat(
+    aws_cloudfront_function.basic_auth[*].arn,
+    aws_cloudfront_function.redirect_to_primary[*].arn,
+  ))
+}
+
 data "aws_cloudfront_cache_policy" "caching_optimized" {
   name = "Managed-CachingOptimized"
 }
@@ -35,11 +43,11 @@ resource "aws_cloudfront_distribution" "this" {
     response_headers_policy_id = aws_cloudfront_response_headers_policy.this.id
 
     dynamic "function_association" {
-      for_each = var.basic_auth ? [1] : []
+      for_each = local.viewer_request_function_arn == null ? [] : [local.viewer_request_function_arn]
 
       content {
         event_type   = "viewer-request"
-        function_arn = one(aws_cloudfront_function.basic_auth[*].arn)
+        function_arn = function_association.value
       }
     }
   }
@@ -68,11 +76,11 @@ resource "aws_cloudfront_distribution" "this" {
       response_headers_policy_id = aws_cloudfront_response_headers_policy.this.id
 
       dynamic "function_association" {
-        for_each = var.basic_auth ? [1] : []
+        for_each = local.viewer_request_function_arn == null ? [] : [local.viewer_request_function_arn]
 
         content {
           event_type   = "viewer-request"
-          function_arn = one(aws_cloudfront_function.basic_auth[*].arn)
+          function_arn = function_association.value
         }
       }
     }

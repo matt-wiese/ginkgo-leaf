@@ -58,3 +58,14 @@ variable "basic_auth" {
   type        = bool
   default     = false
 }
+
+variable "redirect_to_primary" {
+  description = "301 every hostname other than domain_names[0] (www, the cloudfront.net name) to domain_names[0]."
+  type        = bool
+  default     = false
+
+  validation {
+    condition     = !(var.redirect_to_primary && var.basic_auth)
+    error_message = "redirect_to_primary and basic_auth both need the single viewer-request function slot; enable one."
+  }
+}
