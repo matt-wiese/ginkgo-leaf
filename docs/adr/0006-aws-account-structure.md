@@ -1,6 +1,7 @@
 # 0006. Separate AWS accounts for staging and production
 
-Status: Accepted (2026-12-06)
+- **Status:** Accepted
+-**Date:** 2026-12-06
 
 ## Context
 
