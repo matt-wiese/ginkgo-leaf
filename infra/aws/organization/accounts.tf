@@ -9,7 +9,7 @@ resource "aws_organizations_account" "workload" {
   for_each = local.workload_accounts
 
   name      = each.value
-  email     = replace(var.owner_email, "@", "+aws-${each.key}@") # matt+aws-staging@ginkgo-leaf.com
+  email     = replace(var.owner_email, "@", "+aws-${each.key}@")
   parent_id = aws_organizations_organizational_unit.workloads.id
 
   # The management account's fallback way in. Everyday access is Identity Center.

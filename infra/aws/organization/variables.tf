@@ -30,7 +30,7 @@ variable "owner_email" {
 
   validation {
     condition     = can(regex("^[^@+[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$", var.owner_email))
-    error_message = "owner_email must be a plain address like matt@ginkgo-leaf.com, without a +tag."
+    error_message = "owner_email must be a plain address like user@example.com, without a +tag."
   }
 }
 
