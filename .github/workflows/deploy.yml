@@ -25,6 +25,8 @@ jobs:
       id-token: write
     with:
       environment: staging
+    secrets:
+      BASIC_AUTH: ${{ secrets.BASIC_AUTH }}
 
   production:
     needs: staging
