@@ -82,7 +82,6 @@ jobs:
           # shellcheck disable=SC2016
           ./actionlint -format '{{range $err := .}}::error file={{$err.Filepath}},line={{$err.Line}},col={{$err.Column}}::{{$err.Message}}\n{{end}}'
 
-
       - name: Every action pinned to a full commit SHA
         run: |
           unpinned=$(grep -rnE '^[[:space:]-]*uses:' .github/workflows \

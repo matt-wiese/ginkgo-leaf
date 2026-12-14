@@ -2,8 +2,8 @@
 # has a new release. Each PR runs through CI like any other change.
 #
 # Security fixes are switched on separately, in infra/github/repository.tf.
-# Not covered here: the Terraform CLI version pinned in .github/workflows/ci.yml
-# and on your machine. Bump those by hand every month or two.
+# Not covered here: the Terraform CLI version pinned in .github/workflows/ci.yml.
+# Bump by hand every month or two.
 
 version: 2
 updates:
