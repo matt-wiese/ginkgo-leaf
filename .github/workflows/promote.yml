@@ -1,0 +1,80 @@
+# Promotes a storefront build that has already passed on staging to production
+# (ADR 0012). Run it by hand from main: Actions > Promote to production > Run
+# workflow, or `gh workflow run promote.yml`.
+
+name: Promote to production
+
+on:
+  workflow_dispatch:
+    inputs:
+      run-id:
+        description: Deploy run whose build to promote. Blank means the latest successful Deploy run from main.
+        type: string
+        required: false
+
+permissions: {}
+
+concurrency:
+  group: promote-production
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      run-id: ${{ steps.pick.outputs.run-id }}
+    steps:
+      - name: Pick the build
+        id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED: ${{ inputs.run-id }} # via env, never pasted into the script
+        run: |
+          if [ -n "$REQUESTED" ]; then
+            run_id=$REQUESTED
+          else
+            run_id=$(gh run list -R "$GITHUB_REPOSITORY" --workflow deploy.yml --branch main \
+                       --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          fi
+          [[ $run_id =~ ^[0-9]+$ ]] || { echo "::error::no usable Deploy run (got '$run_id')"; exit 1; }
+
+          # It must be a Deploy run of main that succeeded, which means its staging
+          # deploy and smoke test passed.
+          deploy_workflow=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml" --jq .id)
+          read -r workflow branch conclusion sha < <(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" \
+            --jq '"\(.workflow_id) \(.head_branch) \(.conclusion) \(.head_sha)"')
+          [ "$workflow" = "$deploy_workflow" ] || { echo "::error::run $run_id isn't a Deploy run"; exit 1; }
+          [ "$branch" = main ] || { echo "::error::run $run_id built $branch, not main"; exit 1; }
+          [ "$conclusion" = success ] || { echo "::error::run $run_id didn't pass staging ($conclusion)"; exit 1; }
+
+          echo "run-id=$run_id" >> "$GITHUB_OUTPUT"
+          echo "Promoting the build from Deploy run $run_id (commit $sha)." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Download the build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: storefront
+          path: dist
+          run-id: ${{ steps.pick.outputs.run-id }}
+          github-token: ${{ github.token }}
+
+      - name: Refuse placeholder artwork
+        run: |
+          if grep -rl 'data-placeholder' dist; then
+            echo "::error::This build still contains placeholder artwork. Replace it before launch."
+            exit 1
+          fi
+
+  production:
+    needs: check
+    uses: ./.github/workflows/deploy-site.yml
+    permissions:
+      actions: read
+      id-token: write
+    with:
+      environment: production
+      run-id: ${{ needs.check.outputs.run-id }}
