@@ -1,5 +1,5 @@
-# Promotes a storefront build that has already passed on staging to production
-# (ADR 0012). Run it by hand from main: Actions > Promote to production > Run
+# Promotes storefront build that has already passed staging up to production
+# (ADR 0012). Run by hand from main: Actions > Promote to production > Run
 # workflow, or `gh workflow run promote.yml`.
 
 name: Promote to production
