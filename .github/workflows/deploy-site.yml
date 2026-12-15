@@ -1,5 +1,6 @@
-# Reusable deploy, called once per environment by deploy.yml: syncs site/ to
-# that environment's bucket, refreshes CloudFront, and smoke-tests the live URL.
+# Reusable deploy: puts one storefront build (a run artifact) into an environment's
+# bucket, refreshes CloudFront, and smoke-tests the live URL. Called by deploy.yml
+# for staging and by promote.yml for production.
 #
 # Each value comes from the GitHub environment the job runs in:
 # (infra/github/deploy_variables.tf)
@@ -13,6 +14,10 @@ on:
         description: GitHub environment to deploy to (staging or production).
         type: string
         required: true
+      run-id:
+        description: Run whose storefront build to deploy. Blank means the calling run.
+        type: string
+        default: ""
     secrets:
       BASIC_AUTH:
         description: user:password for a login-protected environment. The caller passes it by name; the value comes from the job's environment.
@@ -28,18 +33,21 @@ jobs:
     environment:
       name: ${{ inputs.environment }}
       url: ${{ vars.SITE_URL }}
-    # One deploy at a time per environment, so a production approval that's
-    # still waiting never holds up staging.
+    # One deploy at a time per environment.
     concurrency:
       group: deploy-${{ inputs.environment }}
       cancel-in-progress: false
     permissions:
-      contents: read
+      actions: read # download the build, possibly from another run
       id-token: write # job requests an OIDC token
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Download the build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          persist-credentials: false
+          name: storefront
+          path: dist
+          run-id: ${{ inputs.run-id || github.run_id }}
+          github-token: ${{ github.token }}
 
       - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
@@ -49,11 +57,14 @@ jobs:
       - name: Upload site
         env:
           SITE_BUCKET: ${{ vars.SITE_BUCKET }}
-        # Browsers check back for every file (max-age=0), so a deploy shows on the next
-        # page load and an unchanged file costs a 304. CloudFront keeps files for a day
-        # (s-maxage); each deploy's invalidation clears them sooner.
+        # Hashed files in assets/ never change under the same name, so browsers and
+        # CloudFront keep them for a year. They go up first and are never deleted here,
+        # so a page that's still cached somewhere keeps finding its files. Everything
+        # else (index.html, theme-init.js, ...) is checked on every visit (ADR 0012).
         run: |
-          aws s3 sync site/ "s3://${SITE_BUCKET}/" --delete \
+          aws s3 sync dist/assets "s3://${SITE_BUCKET}/assets/" \
+            --cache-control "public, max-age=31536000, immutable"
+          aws s3 sync dist "s3://${SITE_BUCKET}/" --delete --exclude "assets/*" \
             --cache-control "max-age=0, s-maxage=86400"
 
       - name: Invalidate CloudFront cache
@@ -80,9 +91,14 @@ jobs:
           grep -q 'Ginkgo Leaf' <<< "$page" || { echo "::error::page text missing"; exit 1; }
           grep -qi '^strict-transport-security' <<< "$headers" || { echo "::error::HSTS header missing"; exit 1; }
           grep -qi '^cache-control:.*s-maxage' <<< "$headers" || { echo "::error::Cache-Control header missing"; exit 1; }
-          # Every path the page refers to must be served (catches typos and case mistakes).
-          { grep -ohE '(src|href)="/[^"]+"' site/*.html | cut -d'"' -f2
-            grep -ohE 'url\("/[^"]+"\)' site/*.css | cut -d'"' -f2
+          # Every path the page and its CSS refer to must be served. Minified CSS may
+          # drop the quotes in url(...), so both forms are matched.
+          { grep -ohE '(src|href)="/[^"]+"' dist/index.html | cut -d'"' -f2
+            grep -ohE 'url\("?/[^)"]+' dist/assets/*.css | sed -E 's/^url\("?//'
           } | sort -u | while read -r path; do
             curl -fsS -o /dev/null "${auth[@]}" "$SITE_URL$path" || { echo "::error::$path is referenced but not served"; exit 1; }
           done
+          # Hashed files must be cached for good.
+          asset=$(grep -ohE 'src="/assets/[^"]+\.js"' dist/index.html | head -n 1 | cut -d'"' -f2)
+          asset_headers=$(curl -fsSI "${auth[@]}" "$SITE_URL$asset")
+          grep -qi '^cache-control:.*immutable' <<< "$asset_headers" || { echo "::error::$asset isn't cached as immutable"; exit 1; }

@@ -1,8 +1,6 @@
-# Deploys site/ when a push to main changes it:
-#   staging     automatically
-#   production  after staging passes its smoke test and is approved
-#
-# Both jobs deploy the same commit, using steps in deploy-site.yml.
+# Builds the storefront once for every push to main that changes it, then deploys
+# that build to staging. Production gets the same build later, and only through
+# promote.yml (ADR 0012).
 
 name: Deploy
 
@@ -10,7 +8,10 @@ on:
   push:
     branches: [main]
     paths:
-      - "site/**"
+      - "web/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".nvmrc"
       - ".github/workflows/deploy.yml"
       - ".github/workflows/deploy-site.yml"
   workflow_dispatch:
@@ -18,21 +19,49 @@ on:
 permissions: {}
 
 jobs:
-  staging:
-    uses: ./.github/workflows/deploy-site.yml
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # No dependency cache in release builds: npm ci fetches every package from the
+      # registry and checks it against the hashes in package-lock.json.
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      # The one copy of this build that every environment gets. promote.yml downloads
+      # it from this run later, so it's kept long enough to promote.
+      - name: Keep the build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: storefront
+          path: web/dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  staging:
+    needs: build
+    uses: ./.github/workflows/deploy-site.yml
+    permissions:
+      actions: read
       id-token: write
     with:
       environment: staging
     secrets:
+      # Named here; the value comes from the staging environment, inside the called job.
       BASIC_AUTH: ${{ secrets.BASIC_AUTH }}
-
-  production:
-    needs: staging
-    uses: ./.github/workflows/deploy-site.yml
-    permissions:
-      contents: read
-      id-token: write
-    with:
-      environment: production
