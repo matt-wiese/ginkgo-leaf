@@ -16,10 +16,10 @@ Handmade wooden pet urns from Edmonds, Washington, and the production stack behi
 | `infra/aws/**/bootstrap/` | Terraform state buckets, one per account |
 | `infra/aws/{staging,production}/site/` | Each environment's site: S3, CloudFront, certificate, DNS. Staging requires a login |
 | `infra/modules/` | Reusable modules: `state-bucket`, `static-site`, `github-deploy-role` |
-| `site/` | The coming-soon page, deployed by GitHub Actions |
-| `web/` | The storefront: React + TypeScript, built with Vite. Not deployed yet |
+| `site/` | The coming-soon page. Live in production until launch; no longer deployed |
+| `web/` | The storefront: React + TypeScript, built with Vite. Deployed to staging on every change; promoted to production by hand |
 | `docs/adr/` | Architecture decision records: what was decided, and why |
-| `.github/` | CI (Terraform, workflow lint, site checks; storefront lint, tests and build) |
+| `.github/` | CI (Terraform, workflow lint, site checks; storefront lint, tests and build), deploy to staging, promote to production |
 
 Coming next: `api/` (Node API).
 
@@ -67,6 +67,7 @@ Customer ──▶ CloudFront ──▶ S3: React + TypeScript storefront
 - [ADR 0009: Private staging behind Basic auth](docs/adr/0009-private-staging.md)
 - [ADR 0010: Centralized root access for member accounts](docs/adr/0010-centralized-root-access.md)
 - [ADR 0011: Deploy pipeline with approval for production](docs/adr/0011-deploy-pipeline.md)
+- [ADR 0012: Build once, promote releases by choice](docs/adr/0012-build-once-promote-by-choice.md)
 
 ## Security
 
