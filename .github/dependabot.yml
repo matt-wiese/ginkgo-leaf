@@ -58,6 +58,6 @@ updates:
         update-types: [minor, patch]
     ignore:
       # TypeScript 7 is the new native compiler, and typescript-eslint doesn't support it
-      # yet (it needs TypeScript below 6.1). Remove this once it does.
+      # yet (it needs TypeScript below 6.1). Remove later.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
