@@ -4,7 +4,7 @@ Handmade wooden pet urns from Edmonds, Washington, and the production stack behi
 
 [![CI](https://github.com/matt-wiese/ginkgo-leaf/actions/workflows/ci.yml/badge.svg)](https://github.com/matt-wiese/ginkgo-leaf/actions/workflows/ci.yml)
 
-> **Status:** December 2026. Foundations are in place, and the coming-soon page is live at ginkgo-leaf.com. Nothing is for sale yet.
+> **Status:** December 2026. Foundations are done: the coming-soon page is live at ginkgo-leaf.com, deployed through staging with an approval gate for production. Work on the storefront has started. Nothing is for sale yet.
 
 ## What's in this repository
 
@@ -17,6 +17,7 @@ Handmade wooden pet urns from Edmonds, Washington, and the production stack behi
 | `infra/aws/{staging,production}/site/` | Each environment's site: S3, CloudFront, certificate, DNS. Staging requires a login |
 | `infra/modules/` | Reusable modules: `state-bucket`, `static-site`, `github-deploy-role` |
 | `site/` | The coming-soon page, deployed by GitHub Actions |
+| `web/` | The storefront: React + TypeScript, built with Vite. Not deployed yet |
 | `docs/adr/` | Architecture decision records: what was decided, and why |
 | `.github/` | CI (Terraform, workflow lint, site checks), the deploy workflow, Dependabot, PR template, code owners |
 
@@ -47,7 +48,7 @@ Customer ──▶ CloudFront ──▶ S3: React + TypeScript storefront
 
 ## Roadmap
 
-- [ ] **December: foundations.** GitHub, AWS accounts, Terraform state, DNS, a "coming soon" page
+- [x] **December: foundations.** GitHub, AWS accounts, Terraform state, DNS, a "coming soon" page
 - [ ] **January: the app.** Storefront and API skeleton; staging infrastructure
 - [ ] **February: orders end to end.** Checkout, webhooks, order emails in staging; production stood up
 - [ ] **March: reliability.** SLOs, alerting, canaries, runbooks, restore drills, game days
