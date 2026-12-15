@@ -112,12 +112,37 @@ jobs:
               || { echo "::error::site$path is referenced but not tracked (check letter case)"; exit 1; }
           done
 
+  web:
+    name: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc # Same version as local development.
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci # Exactly what package-lock.json says, or fail.
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check and build
+        run: npm run build
+
   # Gate job: the single required check. It runs even if a job above failed
   # (`if: always()`), and fails unless every job in `needs` succeeded.
   ci-passed:
     name: ci-passed
     if: always()
-    needs: [terraform, workflows, site]
+    needs: [terraform, workflows, site, web]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

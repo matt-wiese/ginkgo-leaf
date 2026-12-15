@@ -40,3 +40,19 @@ updates:
       timezone: America/Los_Angeles
     commit-message:
       prefix: infra
+
+  # npm packages for every workspace (one lock file at the repository root)
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Los_Angeles
+    commit-message:
+      prefix: chore
+    groups:
+      # Minor and patch updates in one PR; each major version gets its own.
+      npm-minor-and-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
