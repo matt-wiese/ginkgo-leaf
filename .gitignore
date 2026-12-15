@@ -30,6 +30,8 @@ build/
 coverage/
 .vite/
 npm-debug.log*
+# Licensed fonts for local development only (ADR 0008). Never commit them.
+web/public/fonts/
 
 # --- Environment files and keys ---------------------------------------------------
 .env

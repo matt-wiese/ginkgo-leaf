@@ -1,0 +1,28 @@
+/* A hatched, dashed box: obviously not final artwork. */
+.placeholder {
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  border: 1px dashed var(--color-placeholder-line);
+  border-radius: var(--radius);
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-placeholder) 0 12px,
+    transparent 12px 24px
+  );
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.square {
+  aspect-ratio: 1;
+}
+
+.landscape {
+  aspect-ratio: 4 / 3;
+}
+
+.wide {
+  aspect-ratio: 16 / 9;
+}

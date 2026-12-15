@@ -21,7 +21,7 @@ Handmade wooden pet urns from Edmonds, Washington, and the production stack behi
 | `docs/adr/` | Architecture decision records: what was decided, and why |
 | `.github/` | CI (Terraform, workflow lint, site checks), the deploy workflow, Dependabot, PR template, code owners |
 
-Coming next: `infra/aws/` (accounts, networking, hosting), `web/` (React storefront) and `api/` (Node API).
+Coming next: `api/` (Node API).
 
 ## Architecture (planned)
 
