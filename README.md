@@ -19,7 +19,7 @@ Handmade wooden pet urns from Edmonds, Washington, and the production stack behi
 | `site/` | The coming-soon page, deployed by GitHub Actions |
 | `web/` | The storefront: React + TypeScript, built with Vite. Not deployed yet |
 | `docs/adr/` | Architecture decision records: what was decided, and why |
-| `.github/` | CI (Terraform, workflow lint, site checks), the deploy workflow, Dependabot, PR template, code owners |
+| `.github/` | CI (Terraform, workflow lint, site checks; storefront lint, tests and build) |
 
 Coming next: `api/` (Node API).
 

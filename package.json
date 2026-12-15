@@ -2,12 +2,15 @@
   "name": "ginkgo-leaf",
   "private": true,
   "description": "Ginkgo Leaf storefront and API, as npm workspaces.",
-  "workspaces": ["web"],
+  "workspaces": [
+    "web"
+  ],
   "engines": {
     "node": ">=26 <27"
   },
   "scripts": {
     "lint": "npm run lint --workspaces --if-present",
-    "build": "npm run build --workspaces --if-present"
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
   }
 }
