@@ -1,6 +1,6 @@
 # 0011. Deploy pipeline: staging first, production on approval
 
-- **Status:** Accepted
+- **Status:** Accepted. Amended by ADR 0012 (how production gets its builds).
 - **Date:** 2026-12-14
 
 ## Context
