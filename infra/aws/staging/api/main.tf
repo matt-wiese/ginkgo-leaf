@@ -1,0 +1,72 @@
+# Staging's API infrastructure. For now: where its images live, and the role that
+# GitHub Actions uses to push them (ADR 0015).
+
+module "repository" {
+  source = "../../../modules/container-repository"
+
+  name = "ginkgo-leaf-api"
+}
+
+# The account's GitHub OIDC provider is managed by infra/aws/staging/site.
+data "aws_iam_openid_connect_provider" "github" {
+  url = "https://token.actions.githubusercontent.com"
+}
+
+data "aws_iam_policy_document" "image_push_trust" {
+  statement {
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+
+    principals {
+      type        = "Federated"
+      identifiers = [data.aws_iam_openid_connect_provider.github.arn]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+
+    # Exactly one repository (by ID) and one environment. No wildcards.
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:sub"
+      values   = ["${var.github_subject_prefix}:environment:staging"]
+    }
+  }
+}
+
+data "aws_iam_policy_document" "image_push" {
+  statement {
+    sid       = "SignInToTheRegistry"
+    actions   = ["ecr:GetAuthorizationToken"]
+    resources = ["*"] # This action can't be limited to one repository.
+  }
+
+  statement {
+    sid = "PushAndCheckImages"
+    actions = [
+      "ecr:BatchCheckLayerAvailability",
+      "ecr:InitiateLayerUpload",
+      "ecr:UploadLayerPart",
+      "ecr:CompleteLayerUpload",
+      "ecr:PutImage",
+      "ecr:BatchGetImage",
+      "ecr:DescribeImages",
+    ]
+    resources = [module.repository.arn]
+  }
+}
+
+resource "aws_iam_role" "image_push" {
+  name                 = "ginkgo-leaf-staging-api-image-push"
+  description          = "Assumed by GitHub Actions jobs in the staging environment to push API images."
+  assume_role_policy   = data.aws_iam_policy_document.image_push_trust.json
+  max_session_duration = 3600
+}
+
+resource "aws_iam_role_policy" "image_push" {
+  name   = "push-api-images"
+  role   = aws_iam_role.image_push.id
+  policy = data.aws_iam_policy_document.image_push.json
+}

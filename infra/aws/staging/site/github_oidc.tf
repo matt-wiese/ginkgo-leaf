@@ -1,5 +1,5 @@
-# One GitHub OIDC provider per AWS account. If a second consumer appears
-# then move this to an account-level root with a moved block.
+# One GitHub OIDC provider per AWS account. Other roots in this account (such as
+# infra/aws/staging/api) read it with a data source, so this root must exist first.
 resource "aws_iam_openid_connect_provider" "github" {
   url            = "https://token.actions.githubusercontent.com"
   client_id_list = ["sts.amazonaws.com"]
