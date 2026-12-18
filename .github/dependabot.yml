@@ -61,3 +61,18 @@ updates:
       # yet (it needs TypeScript below 6.1). Remove later.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
+
+  # The API image's base image (node:26-slim, pinned by digest)
+  - package-ecosystem: docker
+    directory: /api
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Los_Angeles
+    commit-message:
+      prefix: chore
+    ignore:
+      # A new Node major moves with .nvmrc and "engines", deliberately, in one PR.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
