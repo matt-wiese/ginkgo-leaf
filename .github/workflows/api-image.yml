@@ -1,0 +1,72 @@
+# Builds the API image for every push to main that changes it, smoke-tests that exact
+# image, and pushes it to staging's registry tagged with the commit SHA (ADR 0015).
+
+name: API image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "api/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".npmrc"
+      - ".github/workflows/api-image.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  push:
+    name: push
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The push role trusts only jobs in this environment, which accepts only main.
+    environment: staging
+    concurrency:
+      group: api-image
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write # job requests an OIDC token
+    env:
+      REPOSITORY: ${{ vars.API_IMAGE_REPOSITORY }}
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.API_PUSH_ROLE_ARN }}
+          aws-region: us-west-2
+
+      # Tags are immutable, so a re-run for the same commit finds its image and stops.
+      - name: Check for an existing image
+        id: existing
+        run: |
+          if aws ecr describe-images --repository-name "${REPOSITORY#*/}" \
+               --image-ids imageTag="$GITHUB_SHA" >/dev/null 2>&1; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+            echo "\`$REPOSITORY:$GITHUB_SHA\` already exists, so there was nothing to push." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build the image
+        if: steps.existing.outputs.found == 'false'
+        run: docker build -f api/Dockerfile --build-arg GIT_SHA="$GITHUB_SHA" -t "$REPOSITORY:$GITHUB_SHA" .
+
+      - name: Smoke test the image
+        if: steps.existing.outputs.found == 'false'
+        run: api/scripts/smoke-test-image.sh "$REPOSITORY:$GITHUB_SHA" "$GITHUB_SHA"
+
+      - name: Push the image
+        if: steps.existing.outputs.found == 'false'
+        run: |
+          aws ecr get-login-password | docker login --username AWS --password-stdin "${REPOSITORY%%/*}"
+          docker push "$REPOSITORY:$GITHUB_SHA"
+          digest=$(aws ecr describe-images --repository-name "${REPOSITORY#*/}" \
+                     --image-ids imageTag="$GITHUB_SHA" --query 'imageDetails[0].imageDigest' --output text)
+          echo "Pushed \`$REPOSITORY:$GITHUB_SHA\` (digest \`$digest\`)." >> "$GITHUB_STEP_SUMMARY"
