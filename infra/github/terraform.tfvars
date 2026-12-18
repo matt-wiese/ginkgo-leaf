@@ -17,3 +17,10 @@ deploy_targets = {
     SITE_URL        = "https://ginkgo-leaf.com"
   }
 }
+
+api_image_targets = {
+  staging = {
+    API_PUSH_ROLE_ARN    = "arn:aws:iam::986629759298:role/ginkgo-leaf-staging-api-image-push"
+    API_IMAGE_REPOSITORY = "986629759298.dkr.ecr.us-west-2.amazonaws.com/ginkgo-leaf-api"
+  }
+}

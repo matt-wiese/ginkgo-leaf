@@ -8,18 +8,31 @@ variable "deploy_targets" {
   }))
 }
 
+variable "api_image_targets" {
+  description = "Per-environment values the API image workflow reads, copied from each infra/aws/<env>/api output."
+  type = map(object({
+    API_PUSH_ROLE_ARN    = string
+    API_IMAGE_REPOSITORY = string
+  }))
+  default = {}
+}
+
 locals {
-  # Flatten { env => { NAME => value } } into one entry per variable:
+  # Flatten every { env => { NAME => value } } input into one entry per variable:
   # "staging/SITE_BUCKET" => { environment = "staging", name = "SITE_BUCKET", value = "..." }
-  deploy_variables = merge([
-    for environment, values in var.deploy_targets : {
-      for name, value in values : "${environment}/${name}" => {
-        environment = environment
-        name        = name
-        value       = value
+  # The keys don't depend on which input a variable came from, so adding an input
+  # never replaces existing variables.
+  deploy_variables = merge(flatten([
+    for targets in [var.deploy_targets, var.api_image_targets] : [
+      for environment, values in targets : {
+        for name, value in values : "${environment}/${name}" => {
+          environment = environment
+          name        = name
+          value       = value
+        }
       }
-    }
-  ]...)
+    ]
+  ])...)
 }
 
 resource "github_actions_environment_variable" "deploy" {
