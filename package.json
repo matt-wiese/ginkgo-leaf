@@ -3,7 +3,8 @@
   "private": true,
   "description": "Ginkgo Leaf storefront and API, as npm workspaces.",
   "workspaces": [
-    "web"
+    "web",
+    "api"
   ],
   "engines": {
     "node": ">=26 <27"

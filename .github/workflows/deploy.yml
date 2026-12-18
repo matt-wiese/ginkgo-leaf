@@ -42,7 +42,7 @@ jobs:
         run: npm ci
 
       - name: Build
-        run: npm run build
+        run: npm run build -w @ginkgo-leaf/web
 
       # The one copy of this build that every environment gets. promote.yml downloads
       # it from this run later, so it's kept long enough to promote.
