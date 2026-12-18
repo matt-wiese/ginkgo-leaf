@@ -15,14 +15,15 @@ Handmade wooden pet urns from Edmonds, Washington, and the production stack behi
 | `infra/aws/dns/` | The `ginkgo-leaf.com` zone: email records, plus scoped roles that let each environment manage only its own site records |
 | `infra/aws/**/bootstrap/` | Terraform state buckets, one per account |
 | `infra/aws/{staging,production}/site/` | Each environment's site: S3, CloudFront, certificate, DNS. Staging requires a login |
-| `infra/modules/` | Reusable modules: `state-bucket`, `static-site`, `github-deploy-role` |
+| `infra/aws/staging/api/` | Staging's API infrastructure. So far: its image registry (ECR) and the role that pushes to it |
+| `infra/modules/` | Reusable modules: `state-bucket`, `static-site`, `github-deploy-role`, `container-repository` |
 | `site/` | The coming-soon page. Live in production until launch; no longer deployed |
 | `web/` | The storefront: React + TypeScript, built with Vite. Deployed to staging on every change; promoted to production by hand |
-| `api/` | The API: Node + TypeScript on Fastify, packaged as a container image. Not deployed yet |
+| `api/` | The API: Node + TypeScript on Fastify. Its image is pushed to staging's registry on every change; not deployed yet |
 | `docs/adr/` | Architecture decision records: what was decided, and why |
-| `.github/` | CI (Terraform, workflow lint, site checks; lint, tests and builds for `web/` and `api/`; API image build and smoke test), deploy to staging, promote to production |
+| `.github/` | CI (Terraform, workflow lint, site checks; lint, tests and builds for `web/` and `api/`; API image build and smoke test), deploy to staging, promote to production, publish the API image |
 
-Coming next: a container registry (ECR) for the API image, then its AWS hosting (load balancer, ECS, RDS).
+Coming next: the API's AWS hosting in staging (network, load balancer, ECS, then RDS).
 
 ## Architecture (planned)
 
@@ -71,6 +72,7 @@ Customer ──▶ CloudFront ──▶ S3: React + TypeScript storefront
 - [ADR 0012: Build once, promote releases by choice](docs/adr/0012-build-once-promote-by-choice.md)
 - [ADR 0013: API on Fastify, TypeScript compiled for production](docs/adr/0013-api-on-fastify.md)
 - [ADR 0014: The API's container image](docs/adr/0014-api-container-image.md)
+- [ADR 0015: Container registry: ECR in each environment's account](docs/adr/0015-container-registry.md)
 
 ## Security
 
