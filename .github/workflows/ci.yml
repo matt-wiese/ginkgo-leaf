@@ -112,8 +112,8 @@ jobs:
               || { echo "::error::site$path is referenced but not tracked (check letter case)"; exit 1; }
           done
 
-  web:
-    name: web
+  node:
+    name: node
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -145,7 +145,7 @@ jobs:
   ci-passed:
     name: ci-passed
     if: always()
-    needs: [terraform, workflows, site, web]
+    needs: [terraform, workflows, site, node]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
