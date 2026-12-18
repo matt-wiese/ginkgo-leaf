@@ -1,0 +1,12 @@
+# Allowlist for the API image's build context (BuildKit reads <Dockerfile>.dockerignore).
+# Only these files are sent to Docker. Everything else, such as .git, Terraform state,
+# licensed fonts and local node_modules, never leaves your machine.
+*
+!package.json
+!package-lock.json
+!.npmrc
+!web/package.json
+!api/package.json
+!api/tsconfig.json
+!api/tsconfig.build.json
+!api/src

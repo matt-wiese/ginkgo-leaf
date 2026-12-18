@@ -18,11 +18,11 @@ Handmade wooden pet urns from Edmonds, Washington, and the production stack behi
 | `infra/modules/` | Reusable modules: `state-bucket`, `static-site`, `github-deploy-role` |
 | `site/` | The coming-soon page. Live in production until launch; no longer deployed |
 | `web/` | The storefront: React + TypeScript, built with Vite. Deployed to staging on every change; promoted to production by hand |
-| `api/` | The API: Node + TypeScript on Fastify. Runs locally; not deployed yet |
+| `api/` | The API: Node + TypeScript on Fastify, packaged as a container image. Not deployed yet |
 | `docs/adr/` | Architecture decision records: what was decided, and why |
-| `.github/` | CI (Terraform, workflow lint, site checks; lint, tests and builds for `web/` and `api/`), deploy to staging, promote to production |
+| `.github/` | CI (Terraform, workflow lint, site checks; lint, tests and builds for `web/` and `api/`; API image build and smoke test), deploy to staging, promote to production |
 
-Coming next: a container image for the API, then its AWS hosting (load balancer, ECS, RDS).
+Coming next: a container registry (ECR) for the API image, then its AWS hosting (load balancer, ECS, RDS).
 
 ## Architecture (planned)
 
@@ -70,6 +70,7 @@ Customer ──▶ CloudFront ──▶ S3: React + TypeScript storefront
 - [ADR 0011: Deploy pipeline with approval for production](docs/adr/0011-deploy-pipeline.md)
 - [ADR 0012: Build once, promote releases by choice](docs/adr/0012-build-once-promote-by-choice.md)
 - [ADR 0013: API on Fastify, TypeScript compiled for production](docs/adr/0013-api-on-fastify.md)
+- [ADR 0014: The API's container image](docs/adr/0014-api-container-image.md)
 
 ## Security
 
