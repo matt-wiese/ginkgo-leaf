@@ -7,6 +7,21 @@ module "repository" {
   name = "ginkgo-leaf-api"
 }
 
+# Registry-wide, so there's exactly one per account and Region: scan every image when
+# it's pushed. Basic scanning is free; enhanced scanning (Amazon Inspector) is charged.
+resource "aws_ecr_registry_scanning_configuration" "this" {
+  scan_type = "BASIC"
+
+  rule {
+    scan_frequency = "SCAN_ON_PUSH"
+
+    repository_filter {
+      filter      = "*"
+      filter_type = "WILDCARD"
+    }
+  }
+}
+
 # The account's GitHub OIDC provider is managed by infra/aws/staging/site.
 data "aws_iam_openid_connect_provider" "github" {
   url = "https://token.actions.githubusercontent.com"
