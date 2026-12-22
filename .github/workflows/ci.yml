@@ -151,7 +151,7 @@ jobs:
           persist-credentials: false
 
       - name: Build the image
-        run: docker build -f api/Dockerfile --build-arg GIT_SHA="$GITHUB_SHA" -t api:ci .
+        run: docker build --provenance=false -f api/Dockerfile --build-arg GIT_SHA="$GITHUB_SHA" -t api:ci .
 
       # The container must become healthy, report this commit, run as a non-root user,
       # and shut down cleanly when stopped (docker stop sends SIGTERM, as ECS does).
