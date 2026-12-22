@@ -56,7 +56,7 @@ jobs:
 
       - name: Build the image
         if: steps.existing.outputs.found == 'false'
-        run: docker build -f api/Dockerfile --build-arg GIT_SHA="$GITHUB_SHA" -t "$REPOSITORY:$GITHUB_SHA" .
+        run: docker build --provenance=false -f api/Dockerfile --build-arg GIT_SHA="$GITHUB_SHA" -t "$REPOSITORY:$GITHUB_SHA" .
 
       - name: Smoke test the image
         if: steps.existing.outputs.found == 'false'
