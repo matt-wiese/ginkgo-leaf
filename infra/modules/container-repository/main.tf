@@ -5,9 +5,8 @@ resource "aws_ecr_repository" "this" {
   # A tag (the commit SHA) can never be moved to a different image.
   image_tag_mutability = "IMMUTABLE"
 
-  image_scanning_configuration {
-    scan_on_push = true
-  }
+  # Scanning is set once for the whole registry (aws_ecr_registry_scanning_configuration
+  # in the environment's root), because AWS is retiring the per-repository setting.
 
   encryption_configuration {
     encryption_type = "AES256"

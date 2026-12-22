@@ -15,7 +15,7 @@ The API image (ADR 0014) needs a registry that ECS can pull from. The options we
 
 - **ECR, one repository per environment account,** defined by the `container-repository` module. Staging's is first (`infra/aws/staging/api`). This matches the per-account site buckets, and ECS pulls from ECR with its own IAM role, so no registry credentials exist anywhere.
 - **Tags are commit SHAs and are immutable,** so a tag always means the same image.
-- **Housekeeping:** images are scanned when pushed (basic scanning). A lifecycle policy deletes untagged images after a day and keeps the 30 most recent.
+- **Housekeeping:** mages are scanned when pushed (basic scanning, set registry-wide in each environment's root)
 - **A dedicated push role.** It trusts only jobs in the GitHub `staging` environment, and it may only push to and read this repository, plus sign in to the registry, an action that can't be limited to one repository.
 - **`api-image.yml`** runs on each push to `main` that changes the API. It builds the image, runs the same smoke test as CI (`api/scripts/smoke-test-image.sh`) on that exact image, and then pushes it. A re-run finds the tag already there and does nothing.
 - **The workflow's settings come from the `staging` environment's variables,** managed in `infra/github`.
