@@ -20,6 +20,7 @@ ECS runs containers, so the API (ADR 0013) needs an image. It should be small, r
 - **Labelled with its commit.** `GIT_SHA` is a build argument, reported by `/api/health` and recorded as the `org.opencontainers.image.revision` label.
 - **A `HEALTHCHECK` for local runs and CI.** ECS uses its own health checks instead.
 - **Checked in CI.** The image is built on every PR, then must become healthy, answer `/api/health` with the commit, run as a non-root user, and exit 0 on `docker stop`.
+- **No setuid or setgid binaries.** The runtime stage strips those bits, so OS-package flaws that need a privileged helper (such as `mount` or `su`) have nothing to use. Remaining scan findings in packages the app never runs, such as Perl, are accepted and reviewed when the base image updates on Mondays (thanks dependabot).
 
 ## Consequences
 

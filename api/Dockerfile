@@ -3,7 +3,7 @@
 #   docker build -f api/Dockerfile -t ginkgo-leaf-api .
 
 # ---- build: compile TypeScript to JavaScript ----
-FROM node:26-slim@sha256:733cc443cf6497f7bbaa3e522c0367f36a806b53713eae68cbc28bfbc5e8849b AS build
+FROM node:26-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS build
 WORKDIR /app
 # Manifests first: Docker reuses the npm ci layer until a dependency changes.
 COPY package.json package-lock.json .npmrc ./
@@ -14,7 +14,7 @@ COPY api/ api/
 RUN npm run build --workspace=@ginkgo-leaf/api
 
 # ---- deps: production dependencies only ----
-FROM node:26-slim@sha256:733cc443cf6497f7bbaa3e522c0367f36a806b53713eae68cbc28bfbc5e8849b AS deps
+FROM node:26-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS deps
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 COPY web/package.json web/
@@ -22,7 +22,7 @@ COPY api/package.json api/
 RUN npm ci --workspace=@ginkgo-leaf/api --omit=dev
 
 # ---- runtime: what actually ships ----
-FROM node:26-slim@sha256:733cc443cf6497f7bbaa3e522c0367f36a806b53713eae68cbc28bfbc5e8849b AS runtime
+FROM node:26-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS runtime
 ARG GIT_SHA=dev
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
@@ -35,6 +35,9 @@ WORKDIR /app
 # which makes Node load dist/*.js as ES modules.
 COPY --from=deps /app ./
 COPY --from=build /app/api/dist api/dist
+# Remove setuid/setgid bits from every binary (su, mount, passwd, ...). The app never
+# needs them, and they're the usual route from a compromised process to root.
+RUN find / -xdev -perm /6000 -type f -exec chmod a-s {} +
 # The base image's unprivileged "node" user (uid 1000). The app's files belong to root,
 # so even a compromised process can't change them.
 USER node
