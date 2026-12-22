@@ -39,6 +39,11 @@ if [ "$(docker exec "$name" id -u)" = 0 ]; then
   exit 1
 fi
 
+if [ -n "$(docker exec "$name" find / -xdev -perm /6000 -type f 2>/dev/null)" ]; then
+  echo "::error::the image still contains setuid or setgid binaries"
+  exit 1
+fi
+
 # docker stop sends SIGTERM, as ECS does, and kills the container after 10 seconds.
 docker stop "$name" >/dev/null
 code=$(docker inspect -f '{{.State.ExitCode}}' "$name")
