@@ -31,10 +31,10 @@ variable "client_cidr_blocks" {
 variable "instance_type" {
   description = "An arm64 (Graviton) instance type, to match the AMI."
   type        = string
-  default     = "t4g.nano"
+  default     = "t4g.micro"
 
   validation {
     condition     = can(regex("^[a-z]+[0-9]+g[a-z]*\\.", var.instance_type))
-    error_message = "instance_type must be a Graviton type, such as t4g.nano."
+    error_message = "instance_type must be a Graviton type, such as t4g.micro."
   }
 }
