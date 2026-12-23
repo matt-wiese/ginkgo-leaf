@@ -19,13 +19,13 @@ The API runs on ECS Fargate behind a load balancer, with RDS for data (ADR 0003)
 - **The load balancer will be internal.** CloudFront reaches it through a VPC origin, so CloudFront is the only way in.
 - **Outbound access goes through a NAT instance,** from the `nat-instance` module. The options, per environment per month, were:
   - a NAT gateway: about $36.50, plus a charge per GB;
-  - a NAT instance: about $7.50;
+  - a NAT instance: about $10.50;
   - public IPs on the tasks: about $3.65 each, but the tasks would sit in public subnets;
   - interface endpoints: about $29 for the four needed, and still no way to reach Stripe.
 
   How it works:
   - The private route points at a network interface that Terraform owns. The interface has source/destination check off, a fixed public IP and its own security group.
-  - An Auto Scaling group keeps one t4g.nano instance running with that interface.
+  - An Auto Scaling group keeps one t4g.micro instance running with that interface.
   - The instance runs the newest Amazon Linux 2023, looked up at launch. It's replaced every 30 days, or whenever its launch template changes, so replacing it is how it gets patched.
   - It forwards and masquerades only traffic from the private subnets (nftables). Its security group allows only HTTPS, in from those subnets and out to the internet.
   - Shell access is through Session Manager: no SSH keys, no open ports.
@@ -41,3 +41,4 @@ The API runs on ECS Fargate behind a load balancer, with RDS for data (ADR 0003)
 - Outbound traffic always comes from one fixed public IP, which a partner could allowlist.
 - Moving to a NAT gateway means swapping the module. Only the target of the private route changes.
 - A t4g.nano sustains a few dozen Mbit/s. That's plenty for API calls, but not for bulk transfers.
+- A t4g.nano (0.5 GiB) ran out of memory installing packages at first boot, so the instance is a t4g.micro (1 GiB).
