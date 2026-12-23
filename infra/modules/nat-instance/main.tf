@@ -49,7 +49,7 @@ resource "aws_vpc_security_group_egress_rule" "https_to_internet" {
 resource "aws_network_interface" "this" {
   subnet_id       = var.subnet_id
   security_groups = [aws_security_group.this.id]
-  description     = "${var.name}: target of the private subnets' default route"
+  description     = "${var.name}: target of the default route of the private subnets"
 
   # Accept and send packets that aren't addressed to or from this interface, which is
   # what forwarding them means.
