@@ -103,3 +103,18 @@ resource "aws_default_security_group" "this" {
     Name = "${var.name}-default-unused"
   }
 }
+
+data "aws_region" "current" {}
+
+# A free, private path to S3 for the private tier. ECR stores image layers in S3, so
+# pulling an image doesn't go through the NAT.
+resource "aws_vpc_endpoint" "s3" {
+  vpc_id            = aws_vpc.this.id
+  service_name      = "com.amazonaws.${data.aws_region.current.region}.s3"
+  vpc_endpoint_type = "Gateway"
+  route_table_ids   = [aws_route_table.this["private"].id]
+
+  tags = {
+    Name = "${var.name}-s3"
+  }
+}

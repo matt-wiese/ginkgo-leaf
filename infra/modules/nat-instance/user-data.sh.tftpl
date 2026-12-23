@@ -1,0 +1,33 @@
+#!/bin/bash
+# First boot of a NAT instance (ADR 0016). Everything is written to files that are
+# read at every boot, so it also survives a reboot.
+set -euo pipefail
+
+# Forward packets meant for other hosts, instead of dropping them.
+echo "net.ipv4.ip_forward = 1" > /etc/sysctl.d/90-nat.conf
+sysctl --system
+
+rpm -q nftables || dnf install -y nftables
+
+# The nftables service loads this file at boot.
+cat > /etc/sysconfig/nftables.conf <<'EOF'
+flush ruleset
+
+table ip nat_instance {
+  # Forward only connections that the private subnets start, and their replies.
+  chain forward {
+    type filter hook forward priority filter; policy drop;
+    ct state established,related accept
+    ip saddr { ${client_cidr_blocks} } accept
+  }
+
+  # Rewrite the source of forwarded packets to this instance's own address, so the
+  # replies come back here. Connection tracking then sends each one on to its client.
+  chain postrouting {
+    type nat hook postrouting priority srcnat; policy accept;
+    ip saddr { ${client_cidr_blocks} } masquerade
+  }
+}
+EOF
+
+systemctl enable --now nftables

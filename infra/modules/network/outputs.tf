@@ -11,6 +11,15 @@ output "subnet_ids" {
   }
 }
 
+output "subnet_cidr_blocks" {
+  description = "Subnet ranges by tier (public, private, isolated), in the order of availability_zones."
+  value = {
+    for tier in keys(local.tier_offsets) : tier => [
+      for zone in var.availability_zones : local.subnets["${tier}-${zone}"].cidr
+    ]
+  }
+}
+
 output "route_table_ids" {
   description = "Route table IDs by tier (public, private, isolated)."
   value       = { for tier, table in aws_route_table.this : tier => table.id }
