@@ -142,7 +142,8 @@ jobs:
 
   api-image:
     name: api image
-    runs-on: ubuntu-latest
+    # Same architecture as Fargate will run (ARM64, Graviton).
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     steps:
       - name: Check out the code

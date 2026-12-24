@@ -19,7 +19,8 @@ permissions: {}
 jobs:
   push:
     name: push
-    runs-on: ubuntu-latest
+    # Builds natively for ARM64, which Fargate runs on Graviton. Free for public repos.
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     # The push role trusts only jobs in this environment, which accepts only main.
     environment: staging
@@ -57,6 +58,15 @@ jobs:
       - name: Build the image
         if: steps.existing.outputs.found == 'false'
         run: docker build --provenance=false -f api/Dockerfile --build-arg GIT_SHA="$GITHUB_SHA" -t "$REPOSITORY:$GITHUB_SHA" .
+
+      - name: Check the image's architecture
+        if: steps.existing.outputs.found == 'false'
+        run: |
+          arch=$(docker image inspect -f '{{.Architecture}}' "$REPOSITORY:$GITHUB_SHA")
+          if [ "$arch" != arm64 ]; then
+            echo "::error::the image is built for $arch, but Fargate runs it on arm64"
+            exit 1
+          fi
 
       - name: Smoke test the image
         if: steps.existing.outputs.found == 'false'
