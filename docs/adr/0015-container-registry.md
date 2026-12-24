@@ -23,6 +23,6 @@ The API image (ADR 0014) needs a registry that ECS can pull from. The options we
 ## Consequences
 
 - Production gets its own repository when production hosting is built. Promotion will copy an image by digest from staging's repository to production's, so production runs the same bytes. This follows ADR 0012, and the details will be decided then.
-- Images are built for amd64, because that's what the CI runners are. Whether ECS runs arm64 (Graviton, cheaper) gets decided with the ECS service.
+- Images are built for arm64, natively, on GitHub's arm64 runners (free for public repositories). ECS runs them on Graviton, which costs about 20% less than x86 on Fargate. An Apple silicon Mac builds the same architecture locally.
 - Staging keeps 30 images. Production's lifecycle policy must never delete the image that's running.
 - `infra/aws/staging/api` reads the GitHub OIDC provider managed by `infra/aws/staging/site`, so the site root has to exist first.

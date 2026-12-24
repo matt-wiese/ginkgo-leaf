@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Runs an API image and checks it the way ECS will treat it: it must become healthy,
 # report the expected version, run as a non-root user, and exit 0 when sent SIGTERM.
+# It runs as locked down as the ECS task will be: read-only root filesystem, no Linux
+# capabilities, no way to gain privileges.
 # Used by CI and by the API image workflow; works locally too.
 #
 # Usage: api/scripts/smoke-test-image.sh IMAGE EXPECTED_VERSION
@@ -13,7 +15,9 @@ name=api-smoke-test
 cleanup() { docker rm -f "$name" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 
-docker run -d --name "$name" -p 127.0.0.1:3000:3000 "$image" >/dev/null
+docker run -d --name "$name" \
+  --read-only --cap-drop ALL --security-opt no-new-privileges \
+  -p 127.0.0.1:3000:3000 "$image" >/dev/null
 
 status=starting
 for _ in $(seq 1 30); do
