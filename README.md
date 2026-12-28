@@ -74,6 +74,7 @@ Customer ──▶ CloudFront ──▶ S3: React + TypeScript storefront
 - [ADR 0014: The API's container image](docs/adr/0014-api-container-image.md)
 - [ADR 0015: Container registry: ECR in each environment's account](docs/adr/0015-container-registry.md)
 - [ADR 0016: Network and outbound access for the API](docs/adr/0016-network-and-outbound-access.md)
+- [ADR 0017: Running the API on ECS Fargate](docs/adr/0017-api-on-ecs-fargate.md)
 
 ## Security
 
