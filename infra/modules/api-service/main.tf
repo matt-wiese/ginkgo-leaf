@@ -164,6 +164,17 @@ resource "aws_ecs_task_definition" "this" {
       image     = var.image
       essential = true
 
+      name      = local.container_name
+      image     = var.image
+      essential = true
+
+      # AWS stores these as empty lists. Writing them here stops every plan from
+      # replacing the task definition.
+      environment    = []
+      mountPoints    = []
+      volumesFrom    = []
+      systemControls = []
+
       portMappings = [
         { containerPort = var.container_port, hostPort = var.container_port, protocol = "tcp" },
       ]
@@ -172,7 +183,7 @@ resource "aws_ecs_task_definition" "this" {
       # and the process has no Linux capabilities. The image already runs as `node`.
       readonlyRootFilesystem = true
       linuxParameters = {
-        capabilities = { drop = ["ALL"] }
+        capabilities = { add = [], drop = ["ALL"] }
       }
 
       # ECS ignores the image's HEALTHCHECK, so the check is repeated here.
