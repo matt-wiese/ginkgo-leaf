@@ -1,5 +1,5 @@
-# Staging's API infrastructure. For now: where its images live, and the role that
-# GitHub Actions uses to push them (ADR 0015).
+# Staging's API infrastructure: where its images live, the role that GitHub Actions
+# uses to push them (ADR 0015), and the service that runs them (ADR 0017).
 
 module "repository" {
   source = "../../../modules/container-repository"
@@ -84,4 +84,44 @@ resource "aws_iam_role_policy" "image_push" {
   name   = "push-api-images"
   role   = aws_iam_role.image_push.id
   policy = data.aws_iam_policy_document.image_push.json
+}
+
+# ---- The service (ADR 0017) ----
+
+# Staging's network, from infra/aws/staging/network, found by its tags.
+data "aws_vpc" "staging" {
+  tags = {
+    Name = "ginkgo-leaf-staging"
+  }
+}
+
+data "aws_subnets" "private" {
+  filter {
+    name   = "vpc-id"
+    values = [data.aws_vpc.staging.id]
+  }
+
+  tags = {
+    Tier = "private"
+  }
+}
+
+# ECS's own role in this account. AWS creates it on first use, but the first service
+# can then fail while the new role is still spreading through IAM, as Auto Scaling's
+# did. Creating it first, here, avoids that.
+resource "aws_iam_service_linked_role" "ecs" {
+  aws_service_name = "ecs.amazonaws.com"
+}
+
+module "service" {
+  source = "../../../modules/api-service"
+
+  name              = "ginkgo-leaf-staging-api"
+  vpc_id            = data.aws_vpc.staging.id
+  subnet_ids        = data.aws_subnets.private.ids
+  image             = "${module.repository.url}:${var.image_tag}"
+  repository_arn    = module.repository.arn
+  capacity_provider = "FARGATE_SPOT"
+
+  depends_on = [aws_iam_service_linked_role.ecs]
 }
