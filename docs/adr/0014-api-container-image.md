@@ -9,7 +9,7 @@ ECS runs containers, so the API (ADR 0013) needs an image. It should be small, r
 
 ## Decision
 
-- **Base image:** `node:26-slim` (Debian, glibc), pinned by digest and kept current by Dependabot. Distroless would be smaller and has no shell, which also makes it harder to debug. Alpine uses musl, which some native modules handle badly. Slim is the middle ground for now.
+- **Base image:** `node:26-slim` (Debian, glibc), pinned by digest and kept current by Dependabot. It's pulled from `public.ecr.aws/docker/library`, AWS's mirror of Docker's official images, so builds don't depend on Docker Hub being up. Distroless would be smaller and has no shell, which also makes it harder to debug. Alpine uses musl, which some native modules handle badly. Slim is the middle ground for now.
 - **Multi-stage build:**
   - `build` installs the API's dependencies and compiles TypeScript.
   - `deps` installs production dependencies only (`--omit=dev`).
