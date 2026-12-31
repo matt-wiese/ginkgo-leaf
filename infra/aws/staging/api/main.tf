@@ -1,5 +1,5 @@
-# Staging's API infrastructure: where its images live, the role that GitHub Actions
-# uses to push them (ADR 0015), and the service that runs them (ADR 0017).
+# Staging's API infrastructure: where its images live (ADR 0015), the service that runs
+# them (ADR 0017), and the roles GitHub Actions uses to push and deploy them (ADR 0019).
 
 module "repository" {
   source = "../../../modules/container-repository"
@@ -27,7 +27,8 @@ data "aws_iam_openid_connect_provider" "github" {
   url = "https://token.actions.githubusercontent.com"
 }
 
-data "aws_iam_policy_document" "image_push_trust" {
+# Who may assume the two GitHub Actions roles below: jobs in the staging environment.
+data "aws_iam_policy_document" "github_trust" {
   statement {
     actions = ["sts:AssumeRoleWithWebIdentity"]
 
@@ -76,7 +77,7 @@ data "aws_iam_policy_document" "image_push" {
 resource "aws_iam_role" "image_push" {
   name                 = "ginkgo-leaf-staging-api-image-push"
   description          = "Assumed by GitHub Actions jobs in the staging environment to push API images."
-  assume_role_policy   = data.aws_iam_policy_document.image_push_trust.json
+  assume_role_policy   = data.aws_iam_policy_document.github_trust.json
   max_session_duration = 3600
 }
 
@@ -124,6 +125,56 @@ module "service" {
   capacity_provider = "FARGATE_SPOT"
 
   depends_on = [aws_iam_service_linked_role.ecs]
+}
+
+# ---- Deploying a new image (ADR 0019) ----
+
+# Separate from the push role: pushing an image doesn't let a job run it.
+data "aws_iam_policy_document" "deploy" {
+  statement {
+    sid       = "ReadTaskDefinitions"
+    actions   = ["ecs:DescribeTaskDefinition"]
+    resources = ["*"] # This action can't be limited to one task definition.
+  }
+
+  statement {
+    sid       = "RegisterRevisions"
+    actions   = ["ecs:RegisterTaskDefinition"]
+    resources = ["${module.service.task_definition_arn_without_revision}:*"]
+  }
+
+  statement {
+    sid       = "UpdateTheService"
+    actions   = ["ecs:DescribeServices", "ecs:UpdateService"]
+    resources = [module.service.service_arn]
+  }
+
+  # A task definition names the two roles its tasks use. Registering one means handing
+  # those roles to ECS, which needs permission: these two roles, to ECS tasks only.
+  statement {
+    sid       = "PassTheTaskRoles"
+    actions   = ["iam:PassRole"]
+    resources = [module.service.execution_role_arn, module.service.task_role_arn]
+
+    condition {
+      test     = "StringEquals"
+      variable = "iam:PassedToService"
+      values   = ["ecs-tasks.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "deploy" {
+  name                 = "ginkgo-leaf-staging-api-deploy"
+  description          = "Assumed by GitHub Actions jobs in the staging environment to deploy the API."
+  assume_role_policy   = data.aws_iam_policy_document.github_trust.json
+  max_session_duration = 3600
+}
+
+resource "aws_iam_role_policy" "deploy" {
+  name   = "deploy-api"
+  role   = aws_iam_role.deploy.id
+  policy = data.aws_iam_policy_document.deploy.json
 }
 
 # ---- CloudFront's way in (ADR 0018) ----
