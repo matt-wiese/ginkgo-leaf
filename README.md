@@ -16,7 +16,7 @@ Handmade wooden pet urns from Edmonds, Washington, and the production stack behi
 | `infra/aws/**/bootstrap/` | Terraform state buckets, one per account |
 | `infra/aws/{staging,production}/site/` | Each environment's site: S3, CloudFront, certificate, DNS. Staging requires a login, and sends `/api/*` to the API |
 | `infra/aws/staging/network/` | Staging's network: public, private and isolated subnets in two zones, with a NAT instance for outbound access |
-| `infra/aws/staging/api/` | Staging's API: its image registry (ECR), the role that pushes to it, the ECS Fargate service and its internal load balancer |
+| `infra/aws/staging/api/` | Staging's API: its image registry (ECR), the roles that push and deploy images, the ECS Fargate service and its internal load balancer |
 | `infra/modules/` | Reusable modules: `state-bucket`, `static-site`, `github-deploy-role`, `container-repository`, `network`, `nat-instance`, `api-service` |
 | `site/` | The coming-soon page. Live in production until launch; no longer deployed |
 | `web/` | The storefront: React + TypeScript, built with Vite. Deployed to staging on every change; promoted to production by hand |
@@ -24,7 +24,7 @@ Handmade wooden pet urns from Edmonds, Washington, and the production stack behi
 | `docs/adr/` | Architecture decision records: what was decided, and why |
 | `.github/` | CI (Terraform, workflow lint, site checks; lint, tests and builds for `web/` and `api/`; API image build and smoke test), deploy to staging, promote to production, publish the API image |
 
-Coming next: the API's database in staging (RDS PostgreSQL).
+Coming next: automatic API deployments to staging, then its database (RDS PostgreSQL).
 
 ## Architecture (planned)
 
@@ -77,6 +77,7 @@ Customer ──▶ CloudFront ──▶ S3: React + TypeScript storefront
 - [ADR 0016: Network and outbound access for the API](docs/adr/0016-network-and-outbound-access.md)
 - [ADR 0017: Running the API on ECS Fargate](docs/adr/0017-api-on-ecs-fargate.md)
 - [ADR 0018: Reaching the API through CloudFront](docs/adr/0018-api-through-cloudfront.md)
+- [ADR 0019: Deploying the API from GitHub Actions](docs/adr/0019-api-deploy-pipeline.md)
 
 ## Security
 

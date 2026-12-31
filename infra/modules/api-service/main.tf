@@ -224,6 +224,9 @@ resource "aws_lb_listener" "http" {
 
 # ---- What runs, and how ----
 
+# Terraform owns every setting here except which image runs. A deployment copies the
+# newest revision, changes the image and registers the copy as the next one (ADR 0019).
+# So a change made here reaches the running service with the next deployment.
 resource "aws_ecs_task_definition" "this" {
   family                   = var.name
   requires_compatibilities = ["FARGATE"]
@@ -331,6 +334,11 @@ resource "aws_ecs_service" "this" {
 
   propagate_tags          = "SERVICE"
   enable_ecs_managed_tags = true
+
+  # Deployments choose the revision. Without this, every apply would undo the last one.
+  lifecycle {
+    ignore_changes = [task_definition]
+  }
 
   # A target group can't take tasks until a listener connects it to the load balancer.
   depends_on = [aws_ecs_cluster_capacity_providers.this, aws_lb_listener.http]

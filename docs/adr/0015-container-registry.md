@@ -1,6 +1,6 @@
 # 0015. Container registry: ECR in each environment's account
 
-- **Status:** Accepted
+- **Status:** Accepted. Amended by ADR 0019 (`deploy-api.yml` replaces `api-image.yml`).
 - **Date:** 2026-12-17
 
 ## Context

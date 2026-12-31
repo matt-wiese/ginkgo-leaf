@@ -1,6 +1,6 @@
 # 0017. Running the API on ECS Fargate
 
-- **Status:** Accepted
+- **Status:** Accepted. Amended by ADR 0019 (what decides the running image).
 - **Date:** 2026-12-23
 
 ## Context
