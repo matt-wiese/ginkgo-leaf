@@ -1,6 +1,6 @@
 # The API on ECS Fargate (ADR 0017): a cluster, the task definition (what to run), the
 # service (keeps it running), the two roles a task uses, its logs and its security
-# group.
+# group. In front of it, an internal load balancer (ADR 0018).
 
 data "aws_region" "current" {}
 
@@ -117,6 +117,8 @@ resource "aws_iam_role" "task" {
 
 # ---- Network ----
 
+# Changing a security group's description replaces the group, which can't happen while
+# tasks use it. This one is out of date (the load balancer can now connect in) but stays.
 resource "aws_security_group" "this" {
   name        = "${var.name}-tasks"
   description = "API tasks: no inbound yet, HTTPS out"
@@ -127,8 +129,15 @@ resource "aws_security_group" "this" {
   }
 }
 
-# Nothing can connect in yet. The load balancer's security group gets the only inbound
-# rule, in the session that adds it.
+# The only way in: the API's port, from the load balancer.
+resource "aws_vpc_security_group_ingress_rule" "tasks_from_load_balancer" {
+  security_group_id            = aws_security_group.this.id
+  description                  = "API port from the load balancer"
+  ip_protocol                  = "tcp"
+  from_port                    = var.container_port
+  to_port                      = var.container_port
+  referenced_security_group_id = aws_security_group.load_balancer.id
+}
 
 # Out through the NAT instance (ECR, CloudWatch Logs, later Stripe) or the S3 gateway
 # endpoint (image layers).
@@ -139,6 +148,78 @@ resource "aws_vpc_security_group_egress_rule" "https" {
   from_port         = 443
   to_port           = 443
   cidr_ipv4         = "0.0.0.0/0"
+}
+
+# ---- Load balancer ----
+# Internal: it has only private addresses, in the private subnets. CloudFront reaches
+# it through a VPC origin, so nothing else on the internet can (ADR 0018).
+
+resource "aws_security_group" "load_balancer" {
+  name        = "${var.name}-load-balancer"
+  description = "API load balancer: HTTP in from CloudFront, out to the API tasks"
+  vpc_id      = var.vpc_id
+
+  tags = {
+    Name = "${var.name}-load-balancer"
+  }
+}
+
+# Nothing can connect in yet. The rule for CloudFront comes after its VPC origin exists,
+# because CloudFront creates the security group that rule points at.
+
+resource "aws_vpc_security_group_egress_rule" "load_balancer_to_tasks" {
+  security_group_id            = aws_security_group.load_balancer.id
+  description                  = "API port on the API tasks"
+  ip_protocol                  = "tcp"
+  from_port                    = var.container_port
+  to_port                      = var.container_port
+  referenced_security_group_id = aws_security_group.this.id
+}
+
+resource "aws_lb" "this" {
+  name               = var.name
+  load_balancer_type = "application"
+  internal           = true
+  subnets            = var.subnet_ids
+  security_groups    = [aws_security_group.load_balancer.id]
+
+  # Reject requests with malformed headers instead of passing them on (Security Hub
+  # control ELB.4).
+  drop_invalid_header_fields = true
+}
+
+resource "aws_lb_target_group" "this" {
+  name        = var.name
+  vpc_id      = var.vpc_id
+  target_type = "ip" # Fargate tasks register by their IP address.
+  protocol    = "HTTP"
+  port        = var.container_port
+
+  # After a task stops getting new requests, how long to wait for its open ones to
+  # finish. The default, 300 seconds, would add five minutes to every deployment.
+  deregistration_delay = 30
+
+  health_check {
+    path                = "/api/health"
+    matcher             = "200"
+    interval            = 15
+    timeout             = 5
+    healthy_threshold   = 2
+    unhealthy_threshold = 3
+  }
+}
+
+# Plain HTTP: the traffic stays inside AWS, between CloudFront's network interface in
+# the VPC and the load balancer (ADR 0018).
+resource "aws_lb_listener" "http" {
+  load_balancer_arn = aws_lb.this.arn
+  port              = 80
+  protocol          = "HTTP"
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.this.arn
+  }
 }
 
 # ---- What runs, and how ----
@@ -229,6 +310,16 @@ resource "aws_ecs_service" "this" {
     assign_public_ip = false
   }
 
+  # Each task joins the target group, and gets traffic once its health check passes.
+  load_balancer {
+    target_group_arn = aws_lb_target_group.this.arn
+    container_name   = local.container_name
+    container_port   = var.container_port
+  }
+
+  # Ignore failed load balancer health checks for a new task's first 30 seconds.
+  health_check_grace_period_seconds = 30
+
   # Rolling deployments: start the new task, wait until it's healthy, then stop the
   # old one. If new tasks keep failing, roll back to the last working revision.
   deployment_minimum_healthy_percent = 100
@@ -245,5 +336,6 @@ resource "aws_ecs_service" "this" {
   propagate_tags          = "SERVICE"
   enable_ecs_managed_tags = true
 
-  depends_on = [aws_ecs_cluster_capacity_providers.this]
+  # A target group can't take tasks until a listener connects it to the load balancer.
+  depends_on = [aws_ecs_cluster_capacity_providers.this, aws_lb_listener.http]
 }

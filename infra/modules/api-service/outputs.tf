@@ -19,3 +19,16 @@ output "task_role_name" {
   description = "The API's own role, for adding permissions as the code needs them."
   value       = aws_iam_role.task.name
 }
+
+output "load_balancer_arn" {
+  value = aws_lb.this.arn
+}
+
+output "load_balancer_dns_name" {
+  value = aws_lb.this.dns_name
+}
+
+output "load_balancer_security_group_id" {
+  description = "The load balancer's security group. CloudFront's rule will be added to it."
+  value       = aws_security_group.load_balancer.id
+}

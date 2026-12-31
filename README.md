@@ -75,6 +75,7 @@ Customer ──▶ CloudFront ──▶ S3: React + TypeScript storefront
 - [ADR 0015: Container registry: ECR in each environment's account](docs/adr/0015-container-registry.md)
 - [ADR 0016: Network and outbound access for the API](docs/adr/0016-network-and-outbound-access.md)
 - [ADR 0017: Running the API on ECS Fargate](docs/adr/0017-api-on-ecs-fargate.md)
+- [ADR 0018: Reaching the API through CloudFront](docs/adr/0018-api-through-cloudfront.md)
 
 ## Security
 
