@@ -69,3 +69,12 @@ variable "redirect_to_primary" {
     error_message = "redirect_to_primary and basic_auth both need the single viewer-request function slot; enable one."
   }
 }
+
+variable "api_load_balancer" {
+  description = "Internal load balancer that serves /api/*, reached through a CloudFront VPC origin. Null to skip."
+  type = object({
+    arn      = string
+    dns_name = string
+  })
+  default = null
+}

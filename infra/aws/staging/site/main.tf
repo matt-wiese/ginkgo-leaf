@@ -1,3 +1,9 @@
+# The API's load balancer, from infra/aws/staging/api, found by its name. That root has
+# to be applied first.
+data "aws_lb" "api" {
+  name = "ginkgo-leaf-staging-api"
+}
+
 module "site" {
   source = "../../../modules/static-site"
 
@@ -14,4 +20,9 @@ module "site" {
   noindex           = true
   basic_auth        = true
   fonts_bucket_name = "ginkgo-leaf-staging-fonts"
+
+  api_load_balancer = {
+    arn      = data.aws_lb.api.arn
+    dns_name = data.aws_lb.api.dns_name
+  }
 }
