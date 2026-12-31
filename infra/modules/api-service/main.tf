@@ -164,8 +164,8 @@ resource "aws_security_group" "load_balancer" {
   }
 }
 
-# Nothing can connect in yet. The rule for CloudFront comes after its VPC origin exists,
-# because CloudFront creates the security group that rule points at.
+# The rule that lets CloudFront in belongs to the root module, because CloudFront creates
+# the security group it points at. Without that rule, nothing can connect.
 
 resource "aws_vpc_security_group_egress_rule" "load_balancer_to_tasks" {
   security_group_id            = aws_security_group.load_balancer.id
@@ -241,10 +241,6 @@ resource "aws_ecs_task_definition" "this" {
 
   container_definitions = jsonencode([
     {
-      name      = local.container_name
-      image     = var.image
-      essential = true
-
       name      = local.container_name
       image     = var.image
       essential = true
