@@ -20,7 +20,7 @@ variable "subnet_ids" {
 }
 
 variable "image" {
-  description = "Image to run: repository URL and tag, such as …/ginkgo-leaf-api:<commit SHA>."
+  description = "Image a new service starts with: repository URL and tag, such as …/ginkgo-leaf-api:<commit SHA>. Deployments change it later."
   type        = string
 }
 

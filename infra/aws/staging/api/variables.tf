@@ -20,7 +20,7 @@ variable "github_subject_prefix" {
 }
 
 variable "image_tag" {
-  description = "Image to run: the commit SHA that api-image.yml tagged it with. Changed by PR until deployments are automated."
+  description = "Commit SHA of the image a new service starts with. After that, the deploy workflow chooses the image (ADR 0019), so this rarely changes."
   type        = string
 
   validation {

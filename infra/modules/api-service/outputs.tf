@@ -6,6 +6,26 @@ output "service_name" {
   value = aws_ecs_service.this.name
 }
 
+output "service_arn" {
+  description = "For IAM policies scoped to this service."
+  value       = aws_ecs_service.this.arn
+}
+
+output "task_definition_arn_without_revision" {
+  description = "The task definition's ARN up to its name. Add :* to match every revision in an IAM policy."
+  value       = aws_ecs_task_definition.this.arn_without_revision
+}
+
+output "execution_role_arn" {
+  description = "The role ECS uses to pull the image and write logs. A deploy role must be able to pass it."
+  value       = aws_iam_role.execution.arn
+}
+
+output "task_role_arn" {
+  description = "The API's own role. A deploy role must be able to pass it."
+  value       = aws_iam_role.task.arn
+}
+
 output "log_group_name" {
   value = aws_cloudwatch_log_group.this.name
 }
