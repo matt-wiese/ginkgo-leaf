@@ -2,11 +2,11 @@
 # needs the workspace's lock file:
 #   docker build -f api/Dockerfile -t ginkgo-leaf-api .
 #
-# The base image is Docker's official Node image, pulled from AWS's mirror of it on ECR
-# Public instead of Docker Hub. Same images, same digests.
+# The base image comes from Docker Hub, which doesn't rate-limit public pulls from
+# GitHub's runners. ECR Public's mirror does, by IP address, and runners share those.
 
 # ---- build: compile TypeScript to JavaScript ----
-FROM public.ecr.aws/docker/library/node:26-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS build
+FROM node:26-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS build
 WORKDIR /app
 # Manifests first: Docker reuses the npm ci layer until a dependency changes.
 COPY package.json package-lock.json .npmrc ./
@@ -17,7 +17,7 @@ COPY api/ api/
 RUN npm run build --workspace=@ginkgo-leaf/api
 
 # ---- deps: production dependencies only ----
-FROM public.ecr.aws/docker/library/node:26-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS deps
+FROM node:26-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS deps
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 COPY web/package.json web/
@@ -25,7 +25,7 @@ COPY api/package.json api/
 RUN npm ci --workspace=@ginkgo-leaf/api --omit=dev
 
 # ---- runtime: what actually ships ----
-FROM public.ecr.aws/docker/library/node:26-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS runtime
+FROM node:26-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS runtime
 ARG GIT_SHA=dev
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
