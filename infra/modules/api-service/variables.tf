@@ -1,6 +1,12 @@
 variable "name" {
   description = "Name of the cluster, service and everything that goes with them, such as ginkgo-leaf-staging-api."
   type        = string
+
+  # The load balancer and target group names have the strictest rules.
+  validation {
+    condition     = can(regex("^[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?$", var.name))
+    error_message = "name must be at most 32 lowercase letters, digits and hyphens, not starting or ending with a hyphen."
+  }
 }
 
 variable "vpc_id" {

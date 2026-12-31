@@ -17,3 +17,7 @@ output "service_name" {
 output "log_group_name" {
   value = module.service.log_group_name
 }
+
+output "load_balancer_dns_name" {
+  value = module.service.load_balancer_dns_name
+}
