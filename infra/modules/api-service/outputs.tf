@@ -11,7 +11,7 @@ output "log_group_name" {
 }
 
 output "security_group_id" {
-  description = "The tasks' security group. The load balancer's rule will point at it."
+  description = "The tasks' security group. The load balancer's outbound rule points at it."
   value       = aws_security_group.this.id
 }
 
@@ -29,6 +29,6 @@ output "load_balancer_dns_name" {
 }
 
 output "load_balancer_security_group_id" {
-  description = "The load balancer's security group. CloudFront's rule will be added to it."
+  description = "The load balancer's security group. The root module adds CloudFront's inbound rule to it."
   value       = aws_security_group.load_balancer.id
 }

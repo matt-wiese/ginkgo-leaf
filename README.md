@@ -14,16 +14,17 @@ Handmade wooden pet urns from Edmonds, Washington, and the production stack behi
 | `infra/aws/organization/` | AWS Organizations: staging and production accounts, guardrail SCPs, Identity Center access, budget and cost-anomaly alerts |
 | `infra/aws/dns/` | The `ginkgo-leaf.com` zone: email records, plus scoped roles that let each environment manage only its own site records |
 | `infra/aws/**/bootstrap/` | Terraform state buckets, one per account |
-| `infra/aws/{staging,production}/site/` | Each environment's site: S3, CloudFront, certificate, DNS. Staging requires a login |
-| `infra/aws/staging/api/` | Staging's API infrastructure. So far: its image registry (ECR) and the role that pushes to it |
-| `infra/modules/` | Reusable modules: `state-bucket`, `static-site`, `github-deploy-role`, `container-repository` |
+| `infra/aws/{staging,production}/site/` | Each environment's site: S3, CloudFront, certificate, DNS. Staging requires a login, and sends `/api/*` to the API |
+| `infra/aws/staging/network/` | Staging's network: public, private and isolated subnets in two zones, with a NAT instance for outbound access |
+| `infra/aws/staging/api/` | Staging's API: its image registry (ECR), the role that pushes to it, the ECS Fargate service and its internal load balancer |
+| `infra/modules/` | Reusable modules: `state-bucket`, `static-site`, `github-deploy-role`, `container-repository`, `network`, `nat-instance`, `api-service` |
 | `site/` | The coming-soon page. Live in production until launch; no longer deployed |
 | `web/` | The storefront: React + TypeScript, built with Vite. Deployed to staging on every change; promoted to production by hand |
-| `api/` | The API: Node + TypeScript on Fastify. Its image is pushed to staging's registry on every change; not deployed yet |
+| `api/` | The API: Node + TypeScript on Fastify. Its image is pushed to staging's registry on every change; staging runs the version set in Terraform |
 | `docs/adr/` | Architecture decision records: what was decided, and why |
 | `.github/` | CI (Terraform, workflow lint, site checks; lint, tests and builds for `web/` and `api/`; API image build and smoke test), deploy to staging, promote to production, publish the API image |
 
-Coming next: the API's AWS hosting in staging (network, load balancer, ECS, then RDS).
+Coming next: the API's database in staging (RDS PostgreSQL).
 
 ## Architecture (planned)
 

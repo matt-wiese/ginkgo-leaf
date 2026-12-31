@@ -125,3 +125,23 @@ module "service" {
 
   depends_on = [aws_iam_service_linked_role.ecs]
 }
+
+# ---- CloudFront's way in (ADR 0018) ----
+
+# CloudFront created this group, and manages it, when infra/aws/staging/site made the
+# VPC origin. That root has to be applied before this rule can exist.
+data "aws_security_group" "cloudfront_vpc_origins" {
+  name   = "CloudFront-VPCOrigins-Service-SG"
+  vpc_id = data.aws_vpc.staging.id
+}
+
+# The load balancer's only inbound rule. Only this account's CloudFront distributions
+# connect from that group.
+resource "aws_vpc_security_group_ingress_rule" "load_balancer_from_cloudfront" {
+  security_group_id            = module.service.load_balancer_security_group_id
+  description                  = "HTTP from CloudFront's VPC origin"
+  ip_protocol                  = "tcp"
+  from_port                    = 80
+  to_port                      = 80
+  referenced_security_group_id = data.aws_security_group.cloudfront_vpc_origins.id
+}
