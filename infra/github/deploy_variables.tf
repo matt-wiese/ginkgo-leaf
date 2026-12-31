@@ -8,11 +8,14 @@ variable "deploy_targets" {
   }))
 }
 
-variable "api_image_targets" {
-  description = "Per-environment values the API image workflow reads, copied from each infra/aws/<env>/api output."
+variable "api_targets" {
+  description = "Per-environment values the API workflow reads, copied from each infra/aws/<env>/api output."
   type = map(object({
     API_PUSH_ROLE_ARN    = string
     API_IMAGE_REPOSITORY = string
+    API_DEPLOY_ROLE_ARN  = string
+    API_CLUSTER          = string
+    API_SERVICE          = string
   }))
   default = {}
 }
@@ -23,7 +26,7 @@ locals {
   # The keys don't depend on which input a variable came from, so adding an input
   # never replaces existing variables.
   deploy_variables = merge(flatten([
-    for targets in [var.deploy_targets, var.api_image_targets] : [
+    for targets in [var.deploy_targets, var.api_targets] : [
       for environment, values in targets : {
         for name, value in values : "${environment}/${name}" => {
           environment = environment
