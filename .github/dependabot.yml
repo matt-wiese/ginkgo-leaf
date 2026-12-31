@@ -64,7 +64,7 @@ updates:
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
 
-  # The API image's base image (node:26-slim from ECR Public, pinned by digest)
+  # The API image's base image (node:26-slim, pinned by digest)
   - package-ecosystem: docker
     directory: /api
     schedule:
@@ -76,6 +76,5 @@ updates:
       prefix: chore
     ignore:
       # A new Node major moves with .nvmrc and "engines", deliberately, in one PR.
-      # Docker dependencies are named by repository, without the registry's host.
-      - dependency-name: docker/library/node
+      - dependency-name: node
         update-types: ["version-update:semver-major"]
