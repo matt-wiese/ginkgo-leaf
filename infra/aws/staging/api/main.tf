@@ -139,7 +139,7 @@ data "aws_security_group" "cloudfront_vpc_origins" {
 # connect from that group.
 resource "aws_vpc_security_group_ingress_rule" "load_balancer_from_cloudfront" {
   security_group_id            = module.service.load_balancer_security_group_id
-  description                  = "HTTP from CloudFront's VPC origin"
+  description                  = "HTTP from the CloudFront VPC origin"
   ip_protocol                  = "tcp"
   from_port                    = 80
   to_port                      = 80
