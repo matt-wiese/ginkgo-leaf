@@ -4,6 +4,8 @@ import crypto from 'crypto';
 // HTTP Basic auth for non-production sites. The expected credential lives in the
 // associated KeyValueStore as the SHA-256 of the base64 token browsers send, so
 // neither this code nor Terraform ever holds it. Anything else gets 401 (fail closed).
+// A request that passes goes on without its Authorization header, so the staging
+// password never reaches an origin (ADR 0018).
 const kvs = cf.kvs();
 
 const DENY = {
@@ -23,8 +25,13 @@ async function handler(event) {
 
   const presented = crypto.createHash('sha256').update(header.value.slice(6)).digest('hex');
   try {
-    return (await kvs.exists(presented)) ? event.request : DENY;
+    if (!(await kvs.exists(presented))) {
+      return DENY;
+    }
   } catch (err) {
     return DENY;
   }
+
+  delete event.request.headers.authorization;
+  return event.request;
 }

@@ -86,6 +86,46 @@ resource "aws_cloudfront_distribution" "this" {
     }
   }
 
+  dynamic "origin" {
+    for_each = local.api_enabled ? [1] : []
+
+    content {
+      origin_id   = "api"
+      domain_name = var.api_load_balancer.dns_name
+
+      vpc_origin_config {
+        vpc_origin_id = aws_cloudfront_vpc_origin.api[0].id
+      }
+    }
+  }
+
+  # Everything reaches the API as the browser sent it, except Host, and nothing is
+  # cached. HTTP is refused, not redirected: a redirected POST loses its body.
+  dynamic "ordered_cache_behavior" {
+    for_each = local.api_enabled ? [1] : []
+
+    content {
+      path_pattern               = "/api/*"
+      target_origin_id           = "api"
+      viewer_protocol_policy     = "https-only"
+      allowed_methods            = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
+      cached_methods             = ["GET", "HEAD"]
+      compress                   = false # CloudFront compresses only what it can cache
+      cache_policy_id            = data.aws_cloudfront_cache_policy.caching_disabled.id
+      origin_request_policy_id   = data.aws_cloudfront_origin_request_policy.all_viewer_except_host.id
+      response_headers_policy_id = aws_cloudfront_response_headers_policy.this.id
+
+      dynamic "function_association" {
+        for_each = local.viewer_request_function_arn == null ? [] : [local.viewer_request_function_arn]
+
+        content {
+          event_type   = "viewer-request"
+          function_arn = function_association.value
+        }
+      }
+    }
+  }
+
   restrictions {
     geo_restriction {
       restriction_type = "none"
