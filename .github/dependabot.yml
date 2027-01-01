@@ -34,6 +34,7 @@ updates:
       - /infra/aws/staging/site
       - /infra/aws/staging/api
       - /infra/aws/staging/network
+      - /infra/aws/staging/database
       - /infra/aws/production/site
     schedule:
       interval: weekly
