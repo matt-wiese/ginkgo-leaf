@@ -20,11 +20,11 @@ Handmade wooden pet urns from Edmonds, Washington, and the production stack behi
 | `infra/modules/` | Reusable modules: `state-bucket`, `static-site`, `github-deploy-role`, `container-repository`, `network`, `nat-instance`, `api-service` |
 | `site/` | The coming-soon page. Live in production until launch; no longer deployed |
 | `web/` | The storefront: React + TypeScript, built with Vite. Deployed to staging on every change; promoted to production by hand |
-| `api/` | The API: Node + TypeScript on Fastify. Its image is pushed to staging's registry on every change; staging runs the version set in Terraform |
+| `api/` | The API: Node + TypeScript on Fastify. Built into an image and deployed to staging on every change |
 | `docs/adr/` | Architecture decision records: what was decided, and why |
-| `.github/` | CI (Terraform, workflow lint, site checks; lint, tests and builds for `web/` and `api/`; API image build and smoke test), deploy to staging, promote to production, publish the API image |
+| `.github/` | CI (Terraform, workflow lint, site checks; lint, tests and builds for `web/` and `api/`; API image build and smoke test), deploy the storefront and the API to staging, promote the storefront to production |
 
-Coming next: automatic API deployments to staging, then its database (RDS PostgreSQL).
+Coming next: the API's database in staging (RDS PostgreSQL).
 
 ## Architecture (planned)
 
