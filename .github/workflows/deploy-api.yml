@@ -1,7 +1,11 @@
 # Builds the API image for every push to main that changes it, smoke-tests that exact
 # image, and pushes it to staging's registry tagged with the commit SHA (ADR 0015).
+# Then it deploys that image to staging (ADR 0019).
+#
+# Run it by hand to roll out a settings change made in Terraform. To roll back, re-run an
+# older commit's run: its image is already in the registry, so it's only deployed again.
 
-name: API image
+name: Deploy API
 
 on:
   push:
@@ -11,10 +15,15 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".npmrc"
-      - ".github/workflows/api-image.yml"
+      - ".github/workflows/deploy-api.yml"
   workflow_dispatch:
 
 permissions: {}
+
+# One run at a time, in order, so an older commit can't finish deploying last.
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
 
 jobs:
   push:
@@ -24,9 +33,6 @@ jobs:
     timeout-minutes: 15
     # The push role trusts only jobs in this environment, which accepts only main.
     environment: staging
-    concurrency:
-      group: api-image
-      cancel-in-progress: false
     permissions:
       contents: read
       id-token: write # job requests an OIDC token
@@ -80,3 +86,40 @@ jobs:
           digest=$(aws ecr describe-images --repository-name "${REPOSITORY#*/}" \
                      --image-ids imageTag="$GITHUB_SHA" --query 'imageDetails[0].imageDigest' --output text)
           echo "Pushed \`$REPOSITORY:$GITHUB_SHA\` (digest \`$digest\`)." >> "$GITHUB_STEP_SUMMARY"
+
+  staging:
+    name: staging
+    needs: push
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: staging
+      url: ${{ vars.SITE_URL }}/api/health
+    permissions:
+      contents: read
+      id-token: write # job requests an OIDC token
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.API_DEPLOY_ROLE_ARN }}
+          aws-region: us-west-2
+
+      - name: Deploy the image
+        env:
+          CLUSTER: ${{ vars.API_CLUSTER }}
+          SERVICE: ${{ vars.API_SERVICE }}
+          REPOSITORY: ${{ vars.API_IMAGE_REPOSITORY }}
+        run: api/scripts/deploy-image.sh "$CLUSTER" "$SERVICE" "$REPOSITORY:$GITHUB_SHA"
+
+      - name: Check it through the public URL
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          BASIC_AUTH: ${{ secrets.BASIC_AUTH }}
+        run: |
+          api/scripts/check-deployment.sh "$SITE_URL" "$GITHUB_SHA"
+          echo "Staging runs \`$GITHUB_SHA\`." >> "$GITHUB_STEP_SUMMARY"
