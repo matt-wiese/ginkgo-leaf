@@ -4,7 +4,7 @@ Handmade wooden pet urns from Edmonds, Washington, and the production stack behi
 
 [![CI](https://github.com/matt-wiese/ginkgo-leaf/actions/workflows/ci.yml/badge.svg)](https://github.com/matt-wiese/ginkgo-leaf/actions/workflows/ci.yml)
 
-> **Status:** December 2026. Foundations are done: the coming-soon page is live at ginkgo-leaf.com, deployed through staging with an approval gate for production. Work on the storefront has started. Nothing is for sale yet.
+> **Status:** January 2027. The coming-soon page is live at ginkgo-leaf.com. Behind a login, staging runs the storefront (with placeholder artwork), the API and its database, and deploys the first two on every change. Nothing is for sale yet.
 
 ## What's in this repository
 
@@ -25,7 +25,7 @@ Handmade wooden pet urns from Edmonds, Washington, and the production stack behi
 | `docs/adr/` | Architecture decision records: what was decided, and why |
 | `.github/` | CI (Terraform, workflow lint, site checks; lint, tests and builds for `web/` and `api/`; API image build and smoke test), deploy the storefront and the API to staging, promote the storefront to production |
 
-Coming next: the API's database in staging (RDS PostgreSQL).
+Coming next: products in the database, served by the API and shown in the storefront. Then checkout.
 
 ## Architecture (planned)
 
@@ -53,7 +53,7 @@ Customer ──▶ CloudFront ──▶ S3: React + TypeScript storefront
 ## Roadmap
 
 - [x] **December: foundations.** GitHub, AWS accounts, Terraform state, DNS, a "coming soon" page
-- [ ] **January: the app.** Storefront and API skeleton; staging infrastructure
+- [x] **January: the app.** Storefront and API skeleton; staging infrastructure
 - [ ] **February: orders end to end.** Checkout, webhooks, order emails in staging; production stood up
 - [ ] **March: reliability.** SLOs, alerting, canaries, runbooks, restore drills, game days
 - [ ] **April: launch**
